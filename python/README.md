@@ -33,7 +33,13 @@ print(artifact.content)
 print(artifact.tokens)
 ```
 
-The package also includes the native CLI and browser playground:
+Install the optional Click CLI and browser playground:
+
+```sh
+python -m pip install 'contextcraft-ai[cli]'
+```
+
+The CLI calls the SDK directly and serves the shared standalone playground page:
 
 ```sh
 contextcraft . --budget 8000 -o context.md

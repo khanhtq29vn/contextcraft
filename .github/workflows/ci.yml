@@ -71,7 +71,9 @@ jobs:
         shell: bash
         run: |
           uv venv wheel-check
-          uv pip install --python wheel-check --no-deps dist/*.whl
+          for wheel in dist/*.whl; do
+            uv pip install --python wheel-check "${wheel}[cli]"
+          done
           if [ "$RUNNER_OS" = Windows ]; then
             WHEEL_PYTHON=wheel-check/Scripts/python.exe
           else

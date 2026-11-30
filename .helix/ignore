@@ -17,3 +17,4 @@ node_modules/
 docs/.waku/
 docs/public/logos/
 docs/src/pages.gen.ts
+python/contextcraft/cli/index.html

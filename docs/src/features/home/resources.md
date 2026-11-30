@@ -8,7 +8,7 @@
   <CodeTab label="CLI">
 
 ```sh title="Install"
-uv tool install contextcraft-ai
+uv tool install 'contextcraft-ai[cli]'
 ```
 
 ```sh title="Generate context"

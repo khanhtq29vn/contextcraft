@@ -21,6 +21,7 @@ class File:
     language: str | None
     has_source: bool
     has_syntax_errors: bool
+    source_bytes: int = 0
 
 
 @dataclass(frozen=True, slots=True)

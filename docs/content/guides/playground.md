@@ -12,7 +12,7 @@ encoding without rescanning the repository:
 contextcraft --playground .
 ```
 
-The CLI serves an embedded HTML file on loopback and opens a browser with a
+Both CLIs serve the same standalone HTML page on loopback and open a browser with a
 session URL. Use `--no-open` to print the URL instead, or `--port` to select a
 port. Zero chooses an available port.
 
@@ -26,7 +26,7 @@ The initial repository analysis stays alive while you change generation settings
 Restart the CLI after editing repository files. Copy and download use the generated
 artifact, and scan settings and secret policy remain fixed by the CLI.
 
-The playground is part of the native CLI rather than this documentation site,
+The playground runs locally through either CLI,
 so the homepage demonstration does not inspect your repository or upload source.
 
 ## Session access

@@ -1,4 +1,4 @@
-"""Build the native library and CLI and include its pinned sources in standalone sdists."""
+"""Build the native library and package the shared playground and pinned sources."""
 
 from __future__ import annotations
 
@@ -61,7 +61,6 @@ class NativeBuildHook(BuildHookInterface):
             os.environ.get("ZIG", "zig"),
             "build",
             "python",
-            "cli",
             "-Doptimize=ReleaseFast",
             "-Dcpu=baseline",
             "--prefix",
@@ -85,9 +84,8 @@ class NativeBuildHook(BuildHookInterface):
             else "libcontextcraft.so"
         )
         library = self._stage / ("bin" if sys.platform == "win32" else "lib") / filename
-        executable_name = "contextcraft.exe" if sys.platform == "win32" else "contextcraft"
-        executable = self._stage / "bin" / executable_name
-        include[str(executable)] = f"contextcraft/_bin/{executable_name}"
+        html = source / "src/cli/playground/index.html"
+        include[str(html)] = "contextcraft/cli/index.html"
         licenses = self._stage / "licenses"
         licenses.mkdir()
         shutil.copyfile(source / "LICENSE", licenses / "ContextCraft")
@@ -107,7 +105,7 @@ class NativeBuildHook(BuildHookInterface):
         build_data["tag"] = f"py3-none-{tag}"
 
         if version == "editable":
-            for native_file, directory in ((library, "_lib"), (executable, "_bin")):
+            for native_file, directory in ((library, "_lib"), (html, "cli")):
                 destination = package / "contextcraft" / directory
                 destination.mkdir(exist_ok=True)
                 temporary = destination / f".{native_file.name}.{os.getpid()}.tmp"

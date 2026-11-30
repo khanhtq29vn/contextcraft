@@ -4,7 +4,7 @@ const std = @import("std");
 const cc = @import("contextcraft");
 
 pub fn analysis(allocator: std.mem.Allocator, value: *const cc.Analysis) ![]u8 {
-    const File = struct { id: usize, path: []const u8, language: ?[]const u8, has_source: bool, has_syntax_errors: bool };
+    const File = struct { id: usize, path: []const u8, language: ?[]const u8, has_source: bool, source_bytes: usize, has_syntax_errors: bool };
     var scratch = std.heap.ArenaAllocator.init(allocator);
     defer scratch.deinit();
     const files = try scratch.allocator().alloc(File, value.files.len);
@@ -15,6 +15,7 @@ pub fn analysis(allocator: std.mem.Allocator, value: *const cc.Analysis) ![]u8 {
             .path = file.path,
             .language = if (file.language) |language| @tagName(language) else null,
             .has_source = file.source != null,
+            .source_bytes = if (file.source) |source| source.len else 0,
             .has_syntax_errors = file.outline.has_syntax_errors,
         };
     }

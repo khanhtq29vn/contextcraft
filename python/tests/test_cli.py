@@ -55,3 +55,63 @@ def test_output_cannot_replace_explicit_input(tmp_path):
     result = run_cli(tmp_path, "source.py", "-o", "source.py")
     assert result.returncode != 0
     assert source.read_text(encoding="utf-8") == original
+
+
+def test_config_overrides_and_explicit_files(tmp_path):
+    (tmp_path / "a.py").write_text("def hello():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("def other():\n    return 2\n", encoding="utf-8")
+    (tmp_path / ".contextcraft.json").write_text(
+        json.dumps({"output_format": "json", "budget_tokens": 150, "focus_files": ["a.py"]}),
+        encoding="utf-8",
+    )
+    result = run_cli(tmp_path, "a.py", "--budget", "300", "--focus-file", "b.py", "--stats")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["files"] == ["a.py"]
+    assert "/300 tokens" in result.stderr
+    assert "1 files" in result.stderr
+    ignored = run_cli(tmp_path, "a.py", "--no-config")
+    assert ignored.returncode == 0, ignored.stderr
+    assert ignored.stdout.startswith("# Repository context")
+
+
+def test_invalid_config_and_enum_fail_without_traceback(tmp_path):
+    (tmp_path / ".contextcraft.json").write_text('{"unknown": 1}', encoding="utf-8")
+    bad_config = run_cli(tmp_path)
+    assert bad_config.returncode != 0
+    assert "unknown configuration" in bad_config.stderr
+    assert "Traceback" not in bad_config.stderr
+    bad_enum = run_cli(tmp_path, "--secrets", "invalid")
+    assert bad_enum.returncode == 2
+    conflict = run_cli(tmp_path, "--config", ".contextcraft.json", "--no-config")
+    assert conflict.returncode == 2
+
+
+def test_size_units_and_empty_or_binary_inputs(tmp_path):
+    (tmp_path / "empty.py").write_bytes(b"")
+    (tmp_path / "binary.py").write_bytes(b"\x00binary")
+    result = run_cli(
+        tmp_path, "empty.py", "binary.py", "--format", "json", "--max-file-size", "1KiB"
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["files"] == ["empty.py", "binary.py"]
+    assert run_cli(tmp_path, "--max-file-size", "4GiB").returncode == 2
+
+
+def test_output_glob_characters_do_not_exclude_other_files(tmp_path):
+    (tmp_path / "a.py").write_text("pass\n", encoding="utf-8")
+    output = "[a].json"
+    result = run_cli(tmp_path, ".", "--format", "json", "-o", output)
+    assert result.returncode == 0, result.stderr
+    result = run_cli(tmp_path, ".", "--format", "json", "-o", output)
+    assert result.returncode == 0, result.stderr
+    files = json.loads((tmp_path / output).read_text(encoding="utf-8"))["files"]
+    assert "a.py" in files
+    assert output not in files
+
+
+def test_stdout_preserves_utf8_and_ansi_source_bytes(tmp_path):
+    text = "日本語 \x1b[31mred\x1b[0m\n"
+    (tmp_path / "notes.txt").write_text(text, encoding="utf-8")
+    result = run_cli(tmp_path, "notes.txt")
+    assert result.returncode == 0, result.stderr
+    assert text in result.stdout

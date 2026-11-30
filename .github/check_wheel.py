@@ -1,11 +1,15 @@
 """Exercise the installed wheel without repository imports or test dependencies."""
 
 import json
+from importlib.resources import files
 
 from contextcraft import Config, Engine, Input, TokenCounter
 
 
 def main() -> None:
+    package = files("contextcraft")
+    assert not package.joinpath("_bin").is_dir()
+    assert b"<html" in package.joinpath("cli/index.html").read_bytes()
     config = Config(output_format="json", budget_tokens=300)
     with Engine(config) as engine:
         with engine.analyze_inputs(

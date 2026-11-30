@@ -18,6 +18,7 @@ class _FileData(TypedDict):
     path: str
     language: str | None
     has_source: bool
+    source_bytes: int
     has_syntax_errors: bool
 
 

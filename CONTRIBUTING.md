@@ -17,7 +17,7 @@ uv run --locked prek install
 just build
 ```
 
-The workspace builds the native library and CLI, while prek installs commit and
+The workspace builds the native library and installs the optional Python CLI, while prek installs commit and
 push hooks. Grammar packages include generated parsers, and Zig caches downloads
 and compiled objects without a separate preparation step.
 The root `.python-version` selects Python 3.12 for local uv commands.

@@ -50,7 +50,9 @@ jobs:
           auditwheel repair --plat "$WHEEL_PLATFORM" --wheel-dir dist wheelhouse/*.whl
       - name: Check installed wheel
         run: |
-          python -m pip install --no-deps dist/*.whl
+          for wheel in dist/*.whl; do
+            python -m pip install "${wheel}[cli]"
+          done
           python -I .github/check_wheel.py
           python -m contextcraft --version
           python -m contextcraft --help
@@ -104,7 +106,9 @@ jobs:
         shell: bash
         run: |
           uv venv --python "$UV_PYTHON" wheel-check
-          uv pip install --python wheel-check --no-deps dist/*.whl
+          for wheel in dist/*.whl; do
+            uv pip install --python wheel-check "${wheel}[cli]"
+          done
           if [ "$RUNNER_OS" = Windows ]; then
             WHEEL_PYTHON=wheel-check/Scripts/python.exe
           else

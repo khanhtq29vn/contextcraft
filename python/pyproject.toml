@@ -26,6 +26,9 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
 
+[project.optional-dependencies]
+cli = ["click>=8.1,<9"]
+
 [project.scripts]
 contextcraft = "contextcraft.cli:main"
 
@@ -44,10 +47,11 @@ path = "build_hook.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["contextcraft"]
+exclude = ["contextcraft/_bin"]
 
 [tool.hatch.build.targets.sdist]
 include = ["contextcraft", "README.md", "build_hook.py", "pyproject.toml"]
-exclude = ["contextcraft/_bin", "contextcraft/_lib", "contextcraft/_licenses", "**/__pycache__"]
+exclude = ["contextcraft/_bin", "contextcraft/cli/index.html", "contextcraft/_lib", "contextcraft/_licenses", "**/__pycache__"]
 
 [tool.uv]
 cache-keys = [

@@ -1,4 +1,4 @@
-"""Run the same native CLI as the contextcraft command."""
+"""Run the optional Python CLI."""
 
 from .cli import main
 

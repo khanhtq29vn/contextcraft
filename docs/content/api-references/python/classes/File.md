@@ -8,7 +8,7 @@ description: Python API reference for contextcraft.File.
 # `contextcraft.File`
 
 ```python
-File(id: int, path: str, language: str | None, has_source: bool, has_syntax_errors: bool) -> None
+File(id: int, path: str, language: str | None, has_source: bool, has_syntax_errors: bool, source_bytes: int = 0) -> None
 ```
 
 **Attributes:**
@@ -18,6 +18,7 @@ File(id: int, path: str, language: str | None, has_source: bool, has_syntax_erro
 - [**id**](#contextcraft.File.id) (<code>int</code>) –
 - [**language**](#contextcraft.File.language) (<code>str | None</code>) –
 - [**path**](#contextcraft.File.path) (<code>str</code>) –
+- [**source_bytes**](#contextcraft.File.source_bytes) (<code>int</code>) –
 
 <a id="contextcraft.File.has_source"></a>
 
@@ -57,4 +58,12 @@ language: str | None
 
 ```python
 path: str
+```
+
+<a id="contextcraft.File.source_bytes"></a>
+
+## `contextcraft.File.source_bytes`
+
+```python
+source_bytes: int = 0
 ```
