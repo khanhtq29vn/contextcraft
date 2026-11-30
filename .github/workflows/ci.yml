@@ -28,7 +28,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           cache-key: ci
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           python-version: "3.12"
