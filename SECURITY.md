@@ -1,46 +1,48 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Report a vulnerability
 
-We actively maintain and provide security updates for the latest minor release of **ContextCraft**:
+Report vulnerabilities privately through the repository's
+[Security tab](https://github.com/khanhtq29vn/contextcraft/security), using
+**Report a vulnerability**. Keep exploit details and affected source out of public
+issues and pull requests. If private reporting is unavailable, open an issue
+requesting a private contact without disclosing the vulnerability.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.2.x   | :white_check_mark: |
-| 0.1.x   | :white_check_mark: |
+Check the latest release when possible and include:
 
-## Built-In Security Guarantees
+- Affected versions, operating system, and architecture.
+- The CLI command or SDK call, including relevant configuration.
+- A minimal reproduction using synthetic data rather than real credentials.
+- Expected behavior, actual behavior, and the potential impact.
 
-`ContextCraft` is designed as a **local-first, zero-telemetry compiler**:
+Reports may concern memory corruption, parser or regex resource exhaustion,
+unauthorized playground access, path handling, or secret-protection bypasses.
 
-1. **No External Data Transmission:** `ContextCraft` never uploads your source code or repository metadata to any external server.
-2. **Pre-AST Secret Scrubbing (`SecretSanitizer`):** By default, API keys (`sk-proj-...`, `sk-ant-...`, `AKIA...`, `ghp_...`, `AIza...`), PEM private key blocks, `.env` secrets, and high-entropy credentials are automatically scrubbed before AST parsing and output emission.
+## Secret protection
 
-## Web Playground Filesystem Access
+Generated context redacts potential secrets by default and keeps sensitive files,
+such as `.env` and private keys, path-only. Detection is heuristic, so review the
+artifact before sharing it. `--secrets block` rejects generation when findings
+exist, while `--secrets off` disables protection and `--secret-allow` exempts
+matching files from both suppression and scanning.
 
-The web API restricts local repository requests to `CONTEXTCRAFT_WEB_ROOT`, or
-the server's working directory when that variable is unset. Relative paths are
-resolved from this root; absolute paths must also be inside it. Paths that
-resolve outside the root, including escaping symlinks, receive HTTP 403.
-GitHub repositories are cloned into a fixed directory within a temporary
-workspace, separate from the local repository root.
+Protection applies during output generation, before ranking, rendering, and token
+budgeting. Raw analysis retains original source, and low-level APIs operate on
+the data supplied by the caller. Redaction does not remove secrets from process
+memory or modify repository files, while finding metadata records locations and
+rule IDs without retaining matched values.
 
-Set the root before starting the server and include only files you intend web
-clients to access. The playground has no authentication; keep it bound to
-localhost unless access is controlled separately. Secret redaction does not
-replace access control and can be disabled by an API request.
+## Playground access
 
-The CLI and SDK accept caller-selected repository directories without the web
-API's root restriction.
+The playground binds to `127.0.0.1` and requires a random session token for its API,
+with Host and Origin checks to restrict requests. Anyone with access to the
+session can retrieve generated context, so keep its URL private and avoid
+exposing the listener through a proxy or tunnel.
 
-## Reporting a Vulnerability
+The page regenerates output from the initial repository snapshot, with scan
+options and secret policy fixed by the CLI. It has no filesystem-serving route.
+See the [playground guide](src/cli/playground/README.md) for request limits and
+session behavior.
 
-We take the security of `ContextCraft` and our users' codebases seriously. If you discover a security vulnerability (for example, a path-traversal issue in the web playground, a regex denial-of-service in the parser/sanitizer, or a bypass in secret scrubbing), **please do not report it via a public GitHub issue.**
-
-Instead, please report it privately using **GitHub Private Vulnerability Reporting**:
-
-1. Navigate to the [**Security** tab of `khanhtq29vn/contextcraft`](https://github.com/khanhtq29vn/contextcraft/security).
-2. Click **"Report a vulnerability"** to open a private security advisory.
-3. Provide a concise description and minimal reproduction steps.
-
-We will acknowledge receipt of your report within **48 hours** and work with you to validate, patch, and credit your discovery.
+The page executes Tailwind JavaScript from a third-party CDN alongside generated
+context, so that CDN is also part of the page's security boundary.

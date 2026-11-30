@@ -1,5 +1,22 @@
 {
-  "name": "contextcraft-ai",
+  "name": "contextcraft-workspace",
+  "version": "0.4.0",
   "private": true,
-  "packageManager": "pnpm@12.16.1"
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --dir docs dev",
+    "build": "pnpm --dir docs build",
+    "check": "pnpm --dir docs check",
+    "lint": "oxlint && oxlint -c docs/oxlint.config.ts docs",
+    "fmt": "oxfmt --write",
+    "fmt-check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.15.0"
+  }
 }

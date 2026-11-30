@@ -1,46 +1,50 @@
 _default:
-  @just --list -u
+    @just --list
 
-init:
-  uv sync --all-packages --extra cli --dev
-  cargo install plissken
+zig_sources := "build.zig build.zig.zon src tests pkg/quicktok/build.zig pkg/quicktok/build.zig.zon pkg/quicktok/src"
 
-build-python:
-  uv build --package contextcraft-ai --out-dir dist
+fetch:
+    zig build --fetch
 
-check-rust: check-rust-format lint-rust test-rust
-
-check-rust-format:
-  cargo fmt --all -- --check
-
-lint-rust:
-  cargo clippy --workspace --all-targets --locked -- -D warnings
-
-test-rust:
-  cargo test --workspace --locked
-
-gen-docs:
-  plissken render
-
-dev-docs:
-  pnpm --filter @contextcraft-ai/docs dev
-
-build-docs:
-  pnpm --filter @contextcraft-ai/docs build
+build:
+    zig build
 
 fmt:
-  cargo fmt
-  dprint fmt
-  ruff check --select I --fix .
-  ruff format .
+    zig fmt {{zig_sources}}
+    pnpm fmt
 
-lint:
-  cargo lint
-  tombi lint
+fmt-check:
+    zig fmt --check {{zig_sources}}
+    pnpm fmt-check
+
+test: test-zig test-python
+
+test-zig:
+    zig build test
 
 test-python:
-  uv run --locked --package contextcraft-ai --extra cli python -m unittest discover -s binding_python/python/tests -v
+    uv run --locked pytest
 
-test:
-  cargo test --workspace --all-features --locked
-  just test-python
+python:
+    uv sync --locked
+
+python-check:
+    uv run --locked ruff check .
+    uv run --locked ruff format --check .
+    uv run --locked pyrefly check
+
+python-build:
+    uv build --package contextcraft-ai
+
+docs-api:
+    pnpm --dir docs prepare-content
+
+docs-dev:
+    pnpm dev
+
+docs-check:
+    pnpm lint
+    pnpm check
+
+docs-build:
+    pnpm build

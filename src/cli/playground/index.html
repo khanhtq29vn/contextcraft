@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fafafa">
+  <title>ContextCraft Playground</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.0" integrity="sha384-AIH1kL7JmmReCxSwiSyaRNwzSFO7h4Ir4F/PO28EKezqFza1LwIMgEPLd83KwmZ4" crossorigin="anonymous" onerror="document.documentElement.dataset.cdn='failed'"></script>
+  <style>
+    :root { --paper:var(--color-zinc-50,#fafafa); --surface:#fff; --ink:var(--color-zinc-900,#18181b); --muted:var(--color-zinc-600,#52525b); --line:var(--color-zinc-300,#d4d4d8); --wash:var(--color-zinc-100,#f4f4f5); --accent:var(--color-blue-600,#2563eb); --action:#fff; --danger:var(--color-red-700,#b91c1c); color-scheme:light; }
+    :root[data-theme="dark"] { --paper:var(--color-zinc-950,#09090b); --surface:var(--color-zinc-900,#18181b); --ink:var(--color-zinc-100,#f4f4f5); --muted:var(--color-zinc-400,#a1a1aa); --line:var(--color-zinc-700,#3f3f46); --wash:var(--color-zinc-800,#27272a); --accent:var(--color-blue-400,#60a5fa); --action:var(--color-zinc-950,#09090b); --danger:var(--color-red-400,#f87171); color-scheme:dark; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:ui-sans-serif,system-ui,sans-serif; font-size:14px; line-height:1.5; }
+    h1,h2,h3,p { margin:0; }
+    h1 { font-weight:600; letter-spacing:-.025em; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; touch-action:manipulation; }
+    button:disabled { cursor:default; opacity:.5; }
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,pre:focus-visible,summary:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    button:hover:not(:disabled) { filter:brightness(.94); }
+    input:not([type="checkbox"]),select,textarea { min-width:0; width:100%; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:6px; padding:9px 11px; min-height:44px; caret-color:var(--accent); }
+    label { display:block; font-weight:550; }
+    .select-control { position:relative; min-width:0; }
+    .select-control select { appearance:none; padding-right:40px; }
+    .select-control svg { position:absolute; right:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; pointer-events:none; color:var(--muted); }
+    .checkbox-label { display:inline-flex; align-items:center; gap:8px; min-height:24px; white-space:nowrap; font-weight:400; cursor:pointer; }
+    .checkbox-label input[type="checkbox"] { appearance:auto; flex:none; width:16px; height:16px; min-height:0; padding:0; margin:0; accent-color:var(--accent); }
+    textarea { resize:vertical; }
+    .hint,.muted { color:var(--muted); }
+    .hint { font-size:12px; line-height:1.6; margin-top:6px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; border:1px solid var(--line); border-radius:6px; padding:8px 14px; background:var(--surface); color:var(--ink); font-weight:550; }
+    .primary { background:var(--accent); color:var(--action); border-color:var(--accent); }
+    .workspace { display:grid; grid-template-columns:280px minmax(0,1fr); min-height:calc(100dvh - 100px); }
+    .settings { border-right:1px solid var(--line); padding:26px 24px; }
+    .results { min-width:0; padding:26px 30px; }
+    .result-grid { display:grid; grid-template-columns:minmax(240px,32%) minmax(0,1fr); border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface); }
+    .files { min-width:0; border-right:1px solid var(--line); }
+    .output { min-width:0; }
+    .section-bar { border-bottom:1px solid var(--line); padding:14px 16px; }
+    .scroll-files { overflow:auto; max-height:550px; min-height:250px; }
+    .file-row { border-bottom:1px solid var(--line); padding:12px 16px; }
+    .file-path { overflow-wrap:anywhere; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; }
+    .file-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .tier { font-weight:650; color:var(--accent); }
+    pre { margin:0; padding:20px; overflow:auto; min-height:400px; height:615px; max-width:100%; font-size:12px; line-height:1.8; tab-size:4; white-space:pre; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    pre.wrap { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .notice { padding:12px 16px; border:1px solid var(--line); border-radius:6px; background:var(--wash); }
+    .error { color:var(--danger); }
+    #cdn-note { display:none; }
+    [data-cdn="failed"] #cdn-note { display:block; }
+    [hidden] { display:none !important; }
+    ::selection { background:var(--accent); color:var(--action); }
+    * { scrollbar-color:var(--line) var(--surface); scrollbar-width:thin; }
+    .skip-link { position:absolute; left:16px; top:-60px; z-index:10; padding:12px; background:var(--surface); color:var(--ink); }
+    .skip-link:focus { top:12px; }
+    @media (max-width:1100px) { .workspace { grid-template-columns:250px minmax(0,1fr); } .results { padding:24px 20px; } .result-grid { grid-template-columns:1fr; } .files { border-right:0; border-bottom:1px solid var(--line); } .scroll-files { max-height:240px; min-height:0; } pre { height:480px; } }
+    @media (max-width:700px) { body { font-size:16px; } .workspace { display:block; } .settings { border-right:0; border-bottom:1px solid var(--line); padding:20px; } .results { padding:20px; } pre { min-height:300px; height:450px; } .button { min-height:44px; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#output">Skip to generated output</a>
+  <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-5 md:px-8">
+    <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h1 class="text-[30px] leading-tight">ContextCraft</h1>
+      <span class="muted text-sm">Playground</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <span class="muted text-xs" id="connection">Connecting to your session</span>
+      <label class="text-xs" for="theme">Theme</label>
+      <div class="select-control"><select id="theme" class="!w-auto !min-h-9 !py-1 text-xs">
+        <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+      </select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+  </header>
+  <p id="cdn-note" class="notice m-5">Tailwind could not load. Basic styling is available. Check your connection and reload for the full layout.</p>
+  <div class="workspace">
+    <aside class="settings" aria-label="Context settings">
+      <h2 class="mb-2 text-lg font-semibold">Shape your context</h2>
+      <p class="muted mb-6 text-sm">Tune the output from your repository snapshot.</p>
+      <form id="settings-form">
+        <fieldset id="settings-fields" disabled class="m-0 flex min-w-0 flex-col gap-5 border-0 p-0">
+          <div>
+            <label for="budget" class="mb-2 text-sm">Token budget</label>
+            <input id="budget" name="budget" type="number" min="1" max="1000000" step="1" required inputmode="numeric" value="16000" aria-describedby="budget-hint">
+            <p id="budget-hint" class="hint">The budget includes paths and output framing.</p>
+          </div>
+          <div>
+            <label for="focus" class="mb-2 text-sm">What are you working on?</label>
+            <textarea id="focus" rows="4" maxlength="8192" placeholder="Describe the task or area you want to explore"></textarea>
+            <p class="hint">Relevant files receive more of the budget.</p>
+          </div>
+          <div>
+            <label for="tier" class="mb-2 text-sm">Maximum detail</label>
+            <div class="select-control"><select id="tier"><option value="full">Full source</option><option value="skel">Skeleton</option><option value="sigs">Signatures</option><option value="tree">File tree</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+          </div>
+          <div>
+            <label for="format" class="mb-2 text-sm">Output format</label>
+            <div class="select-control"><select id="format"><option value="markdown">Markdown</option><option value="xml">XML</option><option value="json">JSON</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+          </div>
+          <div>
+            <label for="encoding" class="mb-2 text-sm">Tokenizer</label>
+            <div class="select-control"><select id="encoding"><option value="cl100k_base">cl100k_base</option><option value="o200k_base">o200k_base</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+          </div>
+          <button id="generate" type="submit" class="button primary mt-1 w-full">Generate context</button>
+          <p class="hint !mt-0">Ctrl / ⌘ + Enter to generate</p>
+        </fieldset>
+      </form>
+      <div class="mt-7 border-t border-[var(--line)] pt-5">
+        <h3 class="mb-2 text-sm font-semibold">This session</h3>
+        <p id="snapshot-summary" class="muted text-xs leading-6">Waiting for the local CLI.</p>
+        <p id="policy" class="mt-2 text-xs"></p>
+        <p class="hint mt-3">Files stay on your computer. Restart the CLI to refresh the snapshot.</p>
+      </div>
+    </aside>
+    <main class="results" id="workspace">
+      <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold">Generated context</h2>
+          <p class="muted mt-1 text-sm" id="metrics">Your output will appear here.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="copy" class="button" disabled>Copy</button>
+          <button id="download" class="button" disabled>Download</button>
+        </div>
+      </div>
+      <p id="status" role="status" aria-live="polite" class="muted mb-4 min-h-6 text-sm">Loading the analysis snapshot…</p>
+      <div id="error" role="alert" class="notice error mb-4" hidden></div>
+      <div class="result-grid" id="result-grid" aria-busy="true">
+        <section class="files" aria-labelledby="files-heading">
+          <div class="section-bar">
+            <h3 id="files-heading" class="mb-3 text-sm font-semibold">Files &amp; allocation</h3>
+            <label for="search" class="sr-only">Filter files by path</label>
+            <input id="search" type="search" placeholder="Filter files by path" disabled class="!min-h-9 !py-1.5 text-xs">
+          </div>
+          <div id="file-list" class="scroll-files" aria-live="polite"><p class="muted p-4 text-sm">Waiting for file metadata.</p></div>
+          <div class="flex items-center justify-between gap-2 border-t border-[var(--line)] p-3">
+            <button id="previous" class="button !min-h-8 !px-2 !py-1 text-xs" disabled>Previous</button>
+            <span id="page" class="muted text-xs tabular-nums">0 files</span>
+            <button id="next" class="button !min-h-8 !px-2 !py-1 text-xs" disabled>Next</button>
+          </div>
+        </section>
+        <section class="output" aria-label="Generated output">
+          <div class="section-bar flex items-center justify-between gap-3">
+            <span id="output-label" class="muted text-xs">Output</span>
+            <label class="checkbox-label text-xs" for="wrap"><input id="wrap" type="checkbox" checked><span>Wrap lines</span></label>
+          </div>
+          <pre id="output" class="wrap" tabindex="0" aria-label="Generated context text">Connecting…</pre>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    "use strict";
+    const byId = (id) => document.getElementById(id);
+    const form = byId("settings-form");
+    const fields = byId("settings-fields");
+    const output = byId("output");
+    const status = byId("status");
+    const errorBox = byId("error");
+    const token = location.hash.slice(1);
+    const number = new Intl.NumberFormat();
+    let snapshot = null;
+    let page = 0;
+    let busy = true;
+    const pageSize = 100;
+    const colorScheme = matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme() {
+      const choice = byId("theme").value;
+      document.documentElement.dataset.theme = choice === "system" ? (colorScheme.matches ? "dark" : "light") : choice;
+    }
+    byId("theme").addEventListener("change", applyTheme);
+    colorScheme.addEventListener("change", applyTheme);
+    applyTheme();
+
+    function fail(message) {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+    function setBusy(value) {
+      busy = value;
+      fields.disabled = value || !snapshot;
+      byId("copy").disabled = value || !snapshot;
+      byId("download").disabled = value || !snapshot;
+      byId("generate").textContent = value ? "Generating…" : "Generate context";
+      byId("result-grid").setAttribute("aria-busy", String(value));
+    }
+    async function request(path, settings) {
+      const response = await fetch(path, {
+        method: settings ? "POST" : "GET",
+        headers: { "X-ContextCraft-Token": token, ...(settings ? { "Content-Type": "application/json" } : {}) },
+        body: settings ? JSON.stringify(settings) : undefined,
+        credentials: "omit",
+        cache: "no-store",
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!response.ok) throw new Error((await response.text()).slice(0, 200));
+      return response.json();
+    }
+    function settings() {
+      return {
+        budget_tokens: Number(byId("budget").value),
+        focus_query: byId("focus").value,
+        output_format: byId("format").value,
+        tokenizer_encoding: byId("encoding").value,
+        max_tier: byId("tier").value
+      };
+    }
+    function renderFiles() {
+      if (!snapshot) return;
+      const query = byId("search").value.toLocaleLowerCase();
+      const files = snapshot.files.filter((file) => file.path.toLocaleLowerCase().includes(query));
+      const pages = Math.max(1, Math.ceil(files.length / pageSize));
+      page = Math.min(page, pages - 1);
+      const fragment = document.createDocumentFragment();
+      for (const file of files.slice(page * pageSize, (page + 1) * pageSize)) {
+        const row = document.createElement("div");
+        row.className = "file-row";
+        const path = document.createElement("p");
+        path.className = "file-path";
+        path.textContent = file.path;
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        const detail = document.createElement("span");
+        detail.textContent = (file.language || "text") + " · " + number.format(file.source_bytes) + " B" + (file.protected ? " · protected" : "");
+        const tier = document.createElement("span");
+        tier.className = "tier";
+        tier.textContent = file.tier.toUpperCase() + " · " + (100 * file.score).toFixed(2) + "%";
+        meta.append(detail, tier);
+        row.append(path, meta);
+        fragment.append(row);
+      }
+      if (!files.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted p-4 text-sm";
+        empty.textContent = query ? "No paths match this filter." : "No files were found in this snapshot.";
+        fragment.append(empty);
+      }
+      byId("file-list").replaceChildren(fragment);
+      byId("page").textContent = files.length ? (page + 1) + " / " + pages + " · " + number.format(files.length) + " files" : "0 files";
+      byId("previous").disabled = page === 0;
+      byId("next").disabled = page + 1 >= pages;
+    }
+    function render(data, initial) {
+      snapshot = data;
+      snapshot.files.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
+      output.textContent = data.content;
+      byId("metrics").textContent = number.format(data.tokens) + " / " + number.format(data.settings.budget_tokens) + " tokens · " + number.format(data.files.filter((file) => file.tier !== "tree").length) + " files with content";
+      byId("snapshot-summary").textContent = number.format(data.files.length) + " files · " + number.format(data.project_count) + " projects · " + number.format(data.edge_count) + " dependency edges";
+      byId("policy").textContent = "Secret policy: " + data.secret_mode + " · " + number.format(data.protected_count) + " findings";
+      byId("output-label").textContent = data.settings.output_format.toUpperCase() + " · " + data.settings.tokenizer_encoding;
+      byId("search").disabled = false;
+      byId("connection").textContent = "Local snapshot";
+      if (initial) {
+        byId("budget").value = data.settings.budget_tokens;
+        byId("focus").value = data.settings.focus_query;
+        byId("format").value = data.settings.output_format;
+        byId("encoding").value = data.settings.tokenizer_encoding;
+        byId("tier").value = data.settings.max_tier;
+      }
+      renderFiles();
+    }
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy || !form.reportValidity()) return;
+      errorBox.hidden = true;
+      setBusy(true);
+      status.textContent = "Generating context from the existing snapshot…";
+      const started = performance.now();
+      try {
+        render(await request("/api/generate", settings()), false);
+        status.textContent = "Context updated in " + number.format(Math.round(performance.now() - started)) + " ms.";
+      } catch (error) {
+        status.textContent = "The previous output is still available.";
+        fail("Generation failed: " + error.message + ". Check the settings and try again.");
+      } finally {
+        setBusy(false);
+      }
+    });
+    form.addEventListener("input", () => {
+      if (!busy) status.textContent = "Settings changed. Generate context to apply them.";
+    });
+    byId("search").addEventListener("input", () => { page = 0; renderFiles(); });
+    byId("previous").addEventListener("click", () => { page--; renderFiles(); });
+    byId("next").addEventListener("click", () => { page++; renderFiles(); });
+    byId("wrap").addEventListener("change", (event) => output.classList.toggle("wrap", event.target.checked));
+    byId("copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(snapshot.content);
+        status.textContent = "Context copied to the clipboard.";
+      } catch {
+        fail("Clipboard access was denied. Select the output text and copy it.");
+      }
+    });
+    byId("download").addEventListener("click", () => {
+      const extensions = { markdown: "md", xml: "xml", json: "json" };
+      const url = URL.createObjectURL(new Blob([snapshot.content], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "contextcraft." + extensions[snapshot.settings.output_format];
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = "Context downloaded.";
+    });
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !busy && snapshot) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    async function start() {
+      try {
+        if (!/^https?:$/.test(location.protocol) || !/^[a-f0-9]{64}$/.test(token)) {
+          throw new Error("Open the session URL printed by contextcraft --playground");
+        }
+        render(await request("/api/state"), true);
+        status.textContent = "Ready. Adjust the settings or copy your context.";
+      } catch (error) {
+        output.textContent = "Start a local session:\n\ncontextcraft --playground .\n\nThen open the complete URL printed in your terminal.";
+        byId("connection").textContent = "Not connected";
+        status.textContent = "A running local session is required.";
+        fail(error.message + ".");
+      } finally {
+        setBusy(false);
+      }
+    }
+    start();
+  </script>
+</body>
+</html>

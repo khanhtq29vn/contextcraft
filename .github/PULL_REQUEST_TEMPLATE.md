@@ -1,11 +1,11 @@
-## Summary of Changes
+## Changes
 
-- **What does this PR do?**
-- **Related Issue(s):** Fixes #
+Describe the problem and resulting behavior, with a related issue if available.
 
-## Engineering Quality Checklist
+## Validation
 
-- [ ] `uv run ruff check contextcraft tests web benchmarks` passes with zero warnings.
-- [ ] `uv run mypy contextcraft` passes under `--strict` mode.
-- [ ] `uv run pytest --cov=contextcraft` passes all unit and integration tests.
-- [ ] Documentation (`README.md` or `docs/`) has been updated if CLI flags or SDK APIs changed.
+List the checks you ran and any relevant measurements or platform limits.
+
+- [ ] Formatting and relevant checks pass.
+- [ ] Documentation reflects changes to CLI or SDK behavior.
+- [ ] Changes follow [CONTRIBUTING.md](https://github.com/khanhtq29vn/contextcraft/blob/main/CONTRIBUTING.md) and contain no credentials or generated binaries.

@@ -1,20 +1,26 @@
-name: Feature Request
-description: Propose a new language grammar, optimization heuristic, or output adapter
+name: Feature request
+description: Suggest language support, an API change, or a performance improvement
 title: "[Feature]: "
-labels: ["enhancement"]
+labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem Statement or Motivation
-      description: What workflow or LLM context challenge would this feature solve?
+      label: Problem
+      description: Describe the workflow or limitation this would address.
     validations:
       required: true
 
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed Design or CLI/SDK Interface
-      description: Describe how you envision this feature working.
+      label: Proposal
+      description: Explain the behavior you want, with an example command, SDK call, or language construct where useful.
     validations:
       required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Describe any workarounds or other approaches you have considered.

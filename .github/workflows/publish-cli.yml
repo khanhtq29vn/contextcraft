@@ -1,0 +1,106 @@
+name: Publish CLI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-cli-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: CLI (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-linux-musl
+          - os: ubuntu-24.04-arm
+            target: aarch64-linux-musl
+          - os: macos-15-intel
+            target: x86_64-macos.13.0
+          - os: macos-15
+            target: aarch64-macos.13.0
+          - os: windows-2025
+            target: x86_64-windows-gnu
+          - os: windows-11-arm
+            target: aarch64-windows-gnu
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+      - uses: mlugg/setup-zig@v2
+        with:
+          cache-key: release-${{ matrix.target }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate release version
+        shell: bash
+        run: python .github/package_cli.py --tag "$RELEASE_TAG" --check
+      - name: Run Zig tests
+        shell: bash
+        run: zig build test -Dtarget="$TARGET" -Dcpu=baseline
+      - name: Build portable CLI
+        shell: bash
+        run: zig build cli -Doptimize=ReleaseFast -Dcpu=baseline -Dtarget="$TARGET" --prefix staging
+      - name: Check command
+        shell: bash
+        run: |
+          ./staging/bin/contextcraft --version
+          ./staging/bin/contextcraft --help
+      - name: Package CLI and licenses
+        shell: bash
+        run: python .github/package_cli.py --tag "$RELEASE_TAG" --target "$TARGET" --prefix staging --output dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    name: Upload release assets
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: cli-*
+          merge-multiple: true
+          path: dist
+      - name: Create checksums and upload
+        shell: bash
+        run: |
+          cd dist
+          sha256sum contextcraft-*.tar.gz contextcraft-*.zip > SHA256SUMS
+          gh release upload "$RELEASE_TAG" ./* --repo "$GITHUB_REPOSITORY" --clobber

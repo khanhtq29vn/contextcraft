@@ -1,0 +1,57 @@
+"""CLI filesystem behavior through the packaged entry point."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from contextcraft import Config, Engine
+
+
+def run_cli(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "contextcraft", *args],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_ignore_rules_excludes_and_output_file(tmp_path):
+    (tmp_path / ".gitignore").write_text("ignored.py\n", encoding="utf-8")
+    for name in ("keep.py", "ignored.py", "excluded.py"):
+        (tmp_path / name).write_text("def hello():\n    return 1\n", encoding="utf-8")
+    output = tmp_path / "context.json"
+    output.write_text("old artifact", encoding="utf-8")
+    result = run_cli(
+        tmp_path, ".", "--format", "json", "--exclude", "excluded.py", "-o", str(output)
+    )
+    assert result.returncode == 0, result.stderr
+    files = json.loads(output.read_text(encoding="utf-8"))["files"]
+    assert "keep.py" in files
+    assert "ignored.py" not in files
+    assert "excluded.py" not in files
+    assert "context.json" not in files
+    assert result.stdout == ""
+    with Engine(Config(respect_gitignore=False)) as engine:
+        with engine.analyze_path(tmp_path) as analysis:
+            assert "ignored.py" in {file.path for file in analysis.metadata().files}
+
+
+def test_failed_generation_preserves_output(tmp_path):
+    output = tmp_path / "context.md"
+    output.write_text("previous artifact", encoding="utf-8")
+    (tmp_path / "secret.py").write_text('value = "' + "AKIA" + "A" * 16 + '"\n', encoding="utf-8")
+    result = run_cli(tmp_path, ".", "--secrets", "block", "-o", str(output))
+    assert result.returncode != 0
+    assert output.read_text(encoding="utf-8") == "previous artifact"
+
+
+def test_output_cannot_replace_explicit_input(tmp_path):
+    source = tmp_path / "source.py"
+    original = "def hello():\n    return 1\n"
+    source.write_text(original, encoding="utf-8")
+    result = run_cli(tmp_path, "source.py", "-o", "source.py")
+    assert result.returncode != 0
+    assert source.read_text(encoding="utf-8") == original

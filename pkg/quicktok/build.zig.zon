@@ -1,0 +1,13 @@
+.{
+    .name = .quicktok,
+    .version = "0.4.0", // x-release-please-version
+    .fingerprint = 0xcd3b9dd2454cd277,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .upstream = .{
+            .url = "https://github.com/dmatth1/quicktok/archive/a4ce3870278313f87f92bc82ef03ad61219e0e60.tar.gz",
+            .hash = "N-V-__8AAOcHhwD4x227uGy8bVwp1U2D-wntFE3cMo7Y1cQv",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}
