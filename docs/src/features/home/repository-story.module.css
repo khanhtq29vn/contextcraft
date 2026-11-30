@@ -118,13 +118,13 @@
 }
 .preview {
   min-inline-size: 0;
-  max-block-size: 25rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .preview > figure {
   margin-block: 0.75rem 0;
+}
+.preview pre {
+  max-block-size: 25rem;
+  overscroll-behavior: contain;
 }
 
 .decoded {
@@ -137,21 +137,6 @@
 }
 .decoded pre {
   max-block-size: 25rem;
-}
-.raw {
-  margin-block-start: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--c-text-muted);
-}
-.raw summary {
-  cursor: pointer;
-  padding-block: 0.5rem;
-}
-.raw p {
-  margin-block-start: 0.5rem;
-}
-.raw pre {
-  max-block-size: 10rem;
 }
 .result {
   display: flex;
@@ -217,7 +202,7 @@
   .inline {
     display: none;
   }
-  .preview {
+  .preview pre {
     max-block-size: min(38svh, 25rem);
   }
   .decoded pre {

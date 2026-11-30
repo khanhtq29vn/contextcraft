@@ -86,13 +86,6 @@ function ArtifactPreview() {
           );
         })}
       </CodeTabs>
-      <details className={styles.raw}>
-        <summary>Complete JSON artifact</summary>
-        <p>Copy the original JSON output, including all paths and selected source.</p>
-        <CodeBlock data-code={sample.artifact} data-language="json" data-title="context.json">
-          <SourceLines source={sample.artifact} />
-        </CodeBlock>
-      </details>
     </div>
   );
 }
