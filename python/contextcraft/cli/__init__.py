@@ -15,7 +15,8 @@ def main() -> int:
     import click
 
     try:
-        command.main(prog_name="contextcraft", standalone_mode=False)
+        # Preserve literal paths and option patterns on Windows, including -o [a].json.
+        command.main(prog_name="contextcraft", standalone_mode=False, windows_expand_args=False)
     except click.ClickException as error:
         error.show()
         return error.exit_code
