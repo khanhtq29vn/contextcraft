@@ -6,7 +6,7 @@ Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
-Install Zig 0.17.1, Python 3.12, [uv](https://docs.astral.sh/uv/),
+Install Zig 0.17.1, Python 3.14, [uv](https://docs.astral.sh/uv/),
 [Just](https://just.systems/man/en/), and Node 26 with pnpm 12.23.0, then run these
 commands from the repository root:
 
@@ -20,7 +20,7 @@ just build
 The workspace builds the native library and installs the optional Python CLI, while prek installs commit and
 push hooks. Grammar packages include generated parsers, and Zig caches downloads
 and compiled objects without a separate preparation step.
-The root `.python-version` selects Python 3.12 for local uv commands.
+The root `.python-version` selects Python 3.14 for local uv commands.
 
 ## Checks
 

@@ -1,6 +1,11 @@
+# Dependencies
 /node_modules/
+
+# Build output and generated routes
 /dist/
 /.waku/
+/src/pages.gen.ts
+
+# Copied assets
 /public/logos/
 /public/licenses/
-/src/pages.gen.ts

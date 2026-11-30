@@ -1,22 +1,28 @@
-.zig-cache/
+# Operating system files
 .DS_Store
+
+# Zig builds and dependencies
+.zig-cache/
 zig-out/
 zig-pkg/
+
+# Python environments and caches
 .venv*/
 __pycache__/
 *.py[cod]
-/dist/
-/python/dist/
-/python/contextcraft/_lib/
-/python/contextcraft/_licenses/
 .pytest_cache/
 .ruff_cache/
 .pyrefly_cache/
-/python/contextcraft/_bin/
-node_modules/
-/docs/dist/
-/docs/.waku/
-/docs/public/logos/
-/docs/src/pages.gen.ts
 
+# Python distributions and generated package files
+/python/dist/
+/python/contextcraft/_bin/
+/python/contextcraft/_lib/
+/python/contextcraft/_licenses/
 /python/contextcraft/cli/index.html
+
+# JavaScript dependencies
+node_modules/
+
+# Distribution output
+/dist/
