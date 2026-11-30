@@ -57,6 +57,7 @@ pub const Reference = union(enum) {
     rust_use: RustUse,
     rust_module: RustModule,
     swift_module: NamedReference,
+    docker_copy: @import("../languages/dockerfile/Copy.zig"),
 
     /// The syntax is recognized but cannot be reduced to a literal reference.
     dynamic: Span,

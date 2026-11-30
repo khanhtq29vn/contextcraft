@@ -11,7 +11,7 @@ pub fn discover(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources:
     const cargo = try @import("../languages/rust/project.zig").discover(storage, scratch, sources, index, diagnostic);
 
     try projects.appendSlice(storage, cargo.projects);
-    try projects.appendSlice(storage, try @import("../languages/swift/project.zig").discover(storage, scratch, sources));
+    try projects.appendSlice(storage, try @import("../languages/swift/project.zig").discover(storage, scratch, sources, index));
     try projects.appendSlice(storage, try @import("../languages/zig/project.zig").discover(storage, scratch, sources, index));
     try projects.appendSlice(storage, try @import("../languages/javascript/project.zig").discover(storage, scratch, sources, index));
     try projects.appendSlice(storage, try @import("providers.zig").discover(storage, scratch, sources));

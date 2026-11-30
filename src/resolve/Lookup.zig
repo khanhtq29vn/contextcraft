@@ -38,6 +38,7 @@ const SymbolContext = struct {
 
 directories: std.HashMapUnmanaged(Directory, Posting, DirectoryContext, 80) = .empty,
 csharp: UsingIndex = .{},
+docker: @import("../languages/dockerfile/IgnoreIndex.zig") = .{},
 symbols: std.HashMapUnmanaged(Symbol, Posting, SymbolContext, 80) = .empty,
 
 pub fn init(allocator: std.mem.Allocator, sources: []const File) !Lookup {
@@ -73,6 +74,7 @@ pub fn init(allocator: std.mem.Allocator, sources: []const File) !Lookup {
         }
     }
 
+    result.docker = try @import("../languages/dockerfile/IgnoreIndex.zig").init(allocator, sources);
     return result;
 }
 

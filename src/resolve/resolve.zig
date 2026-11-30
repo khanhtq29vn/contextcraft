@@ -40,7 +40,7 @@ pub fn resolve(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources: 
             },
             .swift_module => |value| policy: {
                 const language = @import("../languages/swift/resolve.zig");
-                try language.candidatesFor(scratch, model, resolution.file, value.name, &candidates);
+                try language.candidatesFor(scratch, model, sources, resolution.file, value.name, &candidates);
                 break :policy language.cardinality;
             },
             else => continue,

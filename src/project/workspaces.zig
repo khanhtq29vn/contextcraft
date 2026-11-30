@@ -33,5 +33,6 @@ pub fn discover(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources:
 
     try result.appendSlice(storage, try @import("../languages/go/workspace.zig").discover(storage, scratch, sources, projects));
 
+    try result.appendSlice(storage, try @import("../languages/swift/xcode.zig").workspaces(storage, scratch, sources, projects));
     return result.toOwnedSlice(storage);
 }

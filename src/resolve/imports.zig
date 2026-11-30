@@ -9,12 +9,14 @@ const Lookup = @import("Lookup.zig");
 const Resolution = @import("relative.zig").Resolution;
 const Graph = @import("../graph/Graph.zig");
 const languages = @import("../languages/resolve.zig");
+const Candidates = @import("Candidates.zig");
 
 pub fn resolve(scratch: std.mem.Allocator, sources: []const File, index: *const Index, model: Model, edges: *std.ArrayList(Graph.Edge), resolutions: []Resolution) !void {
     var needed = false;
 
     for (resolutions) |resolution| {
-        if (sources[resolution.file].references[resolution.reference_index] == .module) {
+        const reference = sources[resolution.file].references[resolution.reference_index];
+        if (reference == .module or reference == .docker_copy) {
             needed = true;
             break;
         }
@@ -37,11 +39,17 @@ pub fn resolve(scratch: std.mem.Allocator, sources: []const File, index: *const 
 
     for (resolutions) |*resolution| {
         const reference = sources[resolution.file].references[resolution.reference_index];
-        if (reference != .module) continue;
-        const ref = reference.module;
+        if (reference != .module and reference != .docker_copy) continue;
         var c: Context = .{ .scratch = scratch, .sources = sources, .index = index, .model = model, .importer = resolution.file, .lookup = &lookup, .candidates = &candidates, .path_buffer = &path_buffer, .seen = seen };
         c.reset();
-        const result = try languages.resolve(&c, ref);
+        const result: Candidates = switch (reference) {
+            .module => |ref| try languages.resolve(&c, ref),
+            .docker_copy => |copy| result: {
+                const missing = try @import("../languages/dockerfile/resolve.zig").resolve(&c, copy);
+                break :result .{ .files = candidates.items, .cardinality = .multiple, .missing = missing };
+            },
+            else => unreachable,
+        };
         try result.apply(scratch, resolution, edges);
     }
 

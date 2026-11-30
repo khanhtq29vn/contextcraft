@@ -27,7 +27,7 @@ understanding of every construct.
 | C++ | `.cpp`, `.cc`, `.cxx`, `.c++`, `.C`, `.hpp`, `.hh`, `.hxx`, `.h++`, `.H`, `.ipp`, `.tpp`, `.inl`, `.cppm`, `.ixx`, `.mpp`, `.cxxm`, `.ccm` | Declarations, classes, and modules | Includes and module imports | CMake, compilation database, include roots |
 | CMake | `.cmake`, `CMakeLists.txt` | Commands and target structure | Includes, subdirectories, sources, targets | `CMakeLists.txt` |
 | CSS | `.css` | Rules, declarations, and conditional headers | `@import`, CSS modules, local assets | Node workspace metadata |
-| Dockerfile / Containerfile | `.dockerfile`, `.containerfile`, `Dockerfile`, `Containerfile` | Instructions and stages | Local `COPY` and `ADD` sources | — |
+| Dockerfile / Containerfile | `.dockerfile`, `.containerfile`, `Dockerfile`, `Containerfile` | Instructions and stages | Local `COPY`/`ADD`, per-instruction exclusions | Repository-root context, Docker ignore rules |
 | Elixir | `.ex`, `.exs` | Modules and declarations | Aliases, imports, `require`, `use` | `mix.exs` |
 | Go | `.go` | Declarations and types | Imports, directory peers, embedded paths | `go.mod`, `go.work` |
 | GraphQL | `.graphql`, `.gql`, `.graphqls` | Types, operations, and fragments | Fragment spreads and import comments | — |
@@ -52,7 +52,7 @@ understanding of every construct.
 | SCSS | `.scss` | Rules, declarations, and mixins | Imports, `@use`, `@forward`, supported assets | Node workspace metadata |
 | SQL | `.sql`, `.pgsql` | Statements and schema declarations | Schema-object references | — |
 | Svelte | `.svelte` | Component structure and embedded syntax | Host assets and embedded imports | Node packages and workspaces |
-| Swift | `.swift` | Declarations and extensions | Imports and local symbols | `Package.swift` |
+| Swift | `.swift` | Declarations and extensions | Imports and local symbols | `Package.swift`, Xcode projects and workspaces |
 | TOML | `.toml` | Table headers, keys, and values | No extractor | — |
 | TSX | `.tsx` | Declarations, types, and JSX | Imports and module references | Node packages, TypeScript configuration |
 | TypeScript | `.ts`, `.mts`, `.cts` | Declarations, types, and exports | Imports and module references | Node packages, TypeScript configuration |

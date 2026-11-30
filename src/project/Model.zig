@@ -8,6 +8,8 @@ pub const TargetKind = enum { library, executable, test_target, build };
 pub const Dependency = struct { alias: []const u8, root: []const u8 = "", local: bool = true, usage: enum { normal, development, build } = .normal };
 pub const TargetDependency = struct { name: []const u8, package: ?[]const u8 = null };
 pub const Target = struct {
+    /// Xcode target identity. Other build systems resolve targets by name.
+    id: ?[]const u8 = null,
     name: []const u8,
     kind: TargetKind,
     root: []const u8,

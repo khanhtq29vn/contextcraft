@@ -5,15 +5,16 @@ const Context = @import("../resolve/Context.zig");
 const Ref = @import("../analysis/references.zig").ModuleImport;
 const paths = @import("../resolve/paths.zig");
 const path = @import("../repo/path.zig");
-const glob = @import("../repo/glob.zig").matches;
+const Pattern = @import("../repo/PathPattern.zig");
 
 pub fn resolve(c: *Context, ref: Ref) !bool {
     if (ref.mode != .glob) return paths.resolve(c, ref);
     const candidate = try paths.base(c, ref) orelse return false;
+    const pattern = try Pattern.init(c.scratch, candidate);
     const directory = path.directory(c.sources[c.importer].path);
 
     for (c.sources, 0..) |file, id| {
-        if (!glob(candidate, file.path) and !path.contains(candidate, file.path)) continue;
+        if (!pattern.matchesAncestor(file.path)) continue;
         const relative = if (directory.len > 0 and file.path.len > directory.len and path.contains(directory, file.path))
             file.path[directory.len + 1 ..]
         else

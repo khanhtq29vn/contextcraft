@@ -8,7 +8,7 @@ const text = @import("../../manifest/literals.zig");
 
 pub const supported_languages: []const @import("../registry.zig").Id = &.{.swift};
 
-pub fn discover(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources: []const File) ![]const Model.Project {
+pub fn discover(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources: []const File, index: *const @import("../../repo/Index.zig")) ![]const Model.Project {
     var projects: std.ArrayList(Model.Project) = .empty;
 
     for (sources, 0..) |file, manifest| {
@@ -112,6 +112,7 @@ pub fn discover(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources:
         }
     }
 
+    try projects.appendSlice(storage, try @import("xcode.zig").discover(storage, scratch, sources, index));
     return projects.toOwnedSlice(storage);
 }
 

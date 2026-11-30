@@ -27,7 +27,7 @@
     "name": "Swift",
     "outlines": "Declarations and extensions",
     "references": "Imports and local symbols",
-    "projects": "`Package.swift`"
+    "projects": "`Package.swift`, Xcode projects and workspaces"
   },
   "go": {
     "name": "Go",
@@ -158,8 +158,8 @@
   "dockerfile": {
     "name": "Dockerfile / Containerfile",
     "outlines": "Instructions and stages",
-    "references": "Local `COPY` and `ADD` sources",
-    "projects": "—"
+    "references": "Local `COPY`/`ADD`, per-instruction exclusions",
+    "projects": "Repository-root context, Docker ignore rules"
   },
   "make": {
     "name": "Make",

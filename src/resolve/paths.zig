@@ -2,21 +2,23 @@ const std = @import("std");
 const Context = @import("Context.zig");
 const Ref = @import("../analysis/references.zig").ModuleImport;
 const path = @import("../repo/path.zig");
-const glob = @import("../repo/glob.zig").matches;
+const Pattern = @import("../repo/PathPattern.zig");
 const decodePath = @import("text.zig").decodePath;
 
 pub fn base(c: *Context, ref: Ref) !?[]const u8 {
     const name = ref.name;
     const directory = path.directory(c.sources[c.importer].path);
     var value = name;
-    if (std.mem.indexOfAny(u8, value, "?#")) |end| value = value[0..end];
+    if (ref.mode != .glob) {
+        if (std.mem.indexOfAny(u8, value, "?#")) |end| value = value[0..end];
+    }
     if (value.len == 0) {
         try c.add(c.importer);
 
         return null;
     }
 
-    value = try decodePath(c.scratch, value) orelse return null;
+    if (ref.mode != .glob) value = try decodePath(c.scratch, value) orelse return null;
     if (value[0] == '/') {
         value = value[1..];
     }
@@ -27,8 +29,9 @@ pub fn base(c: *Context, ref: Ref) !?[]const u8 {
 pub fn resolve(c: *Context, ref: Ref) !bool {
     const candidate = try base(c, ref) orelse return false;
     if (ref.mode == .glob) {
+        const pattern = try Pattern.init(c.scratch, candidate);
         for (c.sources, 0..) |file, id| {
-            if (glob(candidate, file.path)) try c.add(id);
+            if (pattern.matches(file.path)) try c.add(id);
         }
     } else {
         _ = try c.exact(candidate);
