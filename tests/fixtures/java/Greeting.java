@@ -1,5 +1,7 @@
+import message.Helper;
+
 public class Greeting {
     public static String hello(String name) {
-        return "Hello, " + name;
+        return Helper.hello(name);
     }
 }

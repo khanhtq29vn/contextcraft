@@ -1,5 +1,7 @@
 package greeting
 
+import "example.com/greeting/internal/message"
+
 func Hello(name string) string {
-    return "Hello, " + name
+    return message.Hello(name)
 }

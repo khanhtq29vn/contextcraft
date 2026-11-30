@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: mlugg/setup-zig@v2
         with:
-          cache-key: ci
+          cache-key: ci-yaml-git
           cache-size-limit: 4096
       - name: Cache Zig package downloads
         uses: actions/cache@v5
@@ -69,10 +69,10 @@ jobs:
         run: zig build test
       - name: Run Zig tests (ReleaseSafe)
         run: zig build test -Doptimize=ReleaseSafe
-      - name: Run Python and CLI integration tests
-        run: uv run --locked --no-sync pytest
       - name: Build release CLI
         run: zig build cli -Doptimize=ReleaseFast -Dcpu=baseline
+      - name: Run Python and CLI integration tests
+        run: uv run --locked --no-sync pytest
       - name: Check native and packaged commands
         shell: bash
         run: |
@@ -80,19 +80,28 @@ jobs:
           ./zig-out/bin/contextcraft --help
           uv run --locked --no-sync contextcraft --version
           uv run --locked --no-sync python -m contextcraft --help
-      - name: Build Python distributions
-        run: uv build --package contextcraft-ai
+      - name: Build source distribution and its wheel
+        shell: bash
+        run: |
+          uv build --package contextcraft-ai --sdist
+          for archive in dist/*.tar.gz; do
+            uv build "$archive" --wheel --out-dir dist
+          done
       - name: Check installed wheel
         shell: bash
         run: |
           uv venv wheel-check
           for wheel in dist/*.whl; do
-            uv pip install --python wheel-check "${wheel}[cli]"
+            uv pip install --python wheel-check "$wheel"
           done
           if [ "$RUNNER_OS" = Windows ]; then
             WHEEL_PYTHON=wheel-check/Scripts/python.exe
           else
             WHEEL_PYTHON=wheel-check/bin/python
           fi
+          "$WHEEL_PYTHON" -I .github/check_wheel.py --without-cli
+          for wheel in dist/*.whl; do
+            uv pip install --python wheel-check "${wheel}[cli]"
+          done
           "$WHEEL_PYTHON" -I .github/check_wheel.py
           "$WHEEL_PYTHON" -I -m contextcraft --version

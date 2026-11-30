@@ -172,10 +172,7 @@ fn readSource(backing: std.mem.Allocator, directory: *SourceDirectory, path: []c
     if (before.kind != .file) return .{ .omitted = .not_regular_file };
     if (before.size > limit) return .{ .omitted = .too_large };
 
-    const file = parent.openFile(io, filename, .{
-        .follow_symlinks = false,
-        .resolve_beneath = true,
-    }) catch |err| return unreadable(err);
+    const file = openSource(io, parent, filename) catch |err| return unreadable(err);
     defer file.close(io);
 
     const opened = file.stat(io) catch |err| return unreadable(err);
@@ -222,6 +219,28 @@ fn readSource(backing: std.mem.Allocator, directory: *SourceDirectory, path: []c
     }
 
     return .{ .source = bytes };
+}
+
+fn openSource(io: std.Io, parent: std.Io.Dir, filename: []const u8) !std.Io.File {
+    const os = @import("builtin").os.tag;
+
+    if (os == .linux or os == .macos) {
+        try io.checkCancel();
+
+        // std.Io has no nonblocking-open option. A source replaced with a FIFO
+        // after stat must not block before we can validate the opened handle.
+        const handle = try std.posix.openat(parent.handle, filename, .{
+            .ACCMODE = .RDONLY,
+            .NONBLOCK = true,
+            .NOFOLLOW = true,
+            .CLOEXEC = true,
+            .NOCTTY = true,
+        }, 0);
+
+        return .{ .handle = handle, .flags = .{ .nonblocking = true } };
+    }
+
+    return parent.openFile(io, filename, .{ .follow_symlinks = false, .resolve_beneath = true });
 }
 
 fn unreadable(err: anyerror) error{ Canceled, OutOfMemory }!ReadResult {

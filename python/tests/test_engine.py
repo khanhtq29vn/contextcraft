@@ -144,6 +144,13 @@ def test_tokenizer_batch_and_closed_handle():
         ("scss", "main.scss", "_theme.scss"),
         ("scala", "app/Main.scala", "lib/Helper.scala"),
         ("csharp", "app/Main.cs", "lib/Helper.cs"),
+        ("go", "greeting.go", "internal/message/greeting.go"),
+        ("java", "Greeting.java", "message/Helper.java"),
+        ("kotlin", "Greeting.kt", "message/Helper.kt"),
+        ("ruby", "greeting.rb", "message.rb"),
+        ("php", "greeting.php", "message.php"),
+        ("swift", "Greeting.swift", "Sources/Message/Message.swift"),
+        ("zig", "greeting.zig", "message.zig"),
     ],
 )
 def test_language_fixtures_resolve_imports(fixture, importer, dependency, mode):

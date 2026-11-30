@@ -38,7 +38,7 @@ jobs:
           ref: refs/tags/${{ inputs.tag }}
       - uses: mlugg/setup-zig@v2
         with:
-          cache-key: python-manylinux-${{ matrix.arch }}
+          cache-key: python-manylinux-${{ matrix.arch }}-yaml-git
       - name: Select Python
         run: echo '/opt/python/cp312-cp312/bin' >> "$GITHUB_PATH"
       - name: Validate release version
@@ -89,7 +89,7 @@ jobs:
           ref: refs/tags/${{ inputs.tag }}
       - uses: mlugg/setup-zig@v2
         with:
-          cache-key: python-${{ matrix.os }}
+          cache-key: python-${{ matrix.os }}-yaml-git
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}

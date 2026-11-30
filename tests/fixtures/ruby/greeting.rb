@@ -1,5 +1,7 @@
+require_relative "message"
+
 class Greeting
   def self.hello(name)
-    "Hello, #{name}"
+    Message.hello(name)
   end
 end

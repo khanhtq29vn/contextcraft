@@ -120,3 +120,31 @@ def test_stdout_preserves_utf8_and_ansi_source_bytes(tmp_path):
     result = run_cli(tmp_path, "notes.txt")
     assert result.returncode == 0, result.stderr
     assert text in result.stdout
+
+
+@pytest.mark.parametrize("output", ["[a].json", "nested/[a].json", "$CONTEXTCRAFT_OUTPUT.json"])
+def test_windows_argument_expansion_preserves_literal_output(tmp_path, monkeypatch, output):
+    import os
+    from types import SimpleNamespace
+
+    import click.core
+    from contextcraft.cli import main
+
+    monkeypatch.chdir(tmp_path)
+    Path("nested").mkdir()
+    originals = {"a.json": "{}", "nested/a.json": "{}", "a.py": "pass\n"}
+    for path, content in originals.items():
+        Path(path).write_text(content, encoding="utf-8")
+    monkeypatch.setenv("CONTEXTCRAFT_OUTPUT", "expanded")
+    # Exercise Click's Windows branch on every CI platform without changing
+    # the process-wide os.name or pathlib's platform detection.
+    monkeypatch.setattr(click.core, "os", SimpleNamespace(**(vars(os) | {"name": "nt"})))
+    monkeypatch.setattr(sys, "argv", ["contextcraft", ".", "--format", "json", "-o", output])
+    for _ in range(2):
+        assert main() == 0
+    assert Path(output).is_file()
+    files = json.loads(Path(output).read_text(encoding="utf-8"))["files"]
+    assert "a.json" in files and "a.py" in files
+    assert output not in files
+    for path, content in originals.items():
+        assert Path(path).read_text(encoding="utf-8") == content

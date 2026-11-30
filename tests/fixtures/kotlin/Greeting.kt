@@ -1,5 +1,7 @@
 package greeting
 
+import message.helloMessage
+
 fun hello(name: String): String {
-    return "Hello, $name"
+    return helloMessage(name)
 }

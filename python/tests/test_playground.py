@@ -90,3 +90,73 @@ def test_invalid_playground_budgets(value):
     }
     with pytest.raises(ValueError):
         apply_settings(base, settings)
+
+
+def test_metadata_is_read_once_per_session(monkeypatch):
+    from contextcraft import Analysis
+
+    calls = 0
+    original = Analysis.metadata
+
+    def metadata(self):
+        nonlocal calls
+        calls += 1
+        return original(self)
+
+    monkeypatch.setattr(Analysis, "metadata", metadata)
+    with playground() as (server, _):
+        auth = {"X-ContextCraft-Token": server.token, "Content-Type": "application/json"}
+        status, body, _ = request(server, "GET", "/api/state", headers=auth)
+        assert status == 200
+        settings = json.loads(body)["settings"]
+        for budget in (200, 300, 400):
+            settings["budget_tokens"] = budget
+            status, _, _ = request(server, "POST", "/api/generate", json.dumps(settings), auth)
+            assert status == 200
+        assert calls == 1
+
+
+def test_saturated_server_rejects_connections_and_recovers():
+    import socket
+
+    with playground() as (server, _):
+        for _ in range(8):
+            assert server.slots.acquire(timeout=2)
+        try:
+            with socket.create_connection(("127.0.0.1", server.server_port), timeout=2) as client:
+                try:
+                    assert client.recv(1) == b""
+                except ConnectionResetError:
+                    pass
+        finally:
+            for _ in range(8):
+                server.slots.release()
+        assert request(server, "GET", "/")[0] == 200
+
+
+def test_slow_client_cannot_extend_connection_deadline(monkeypatch):
+    import select
+    import socket
+    import time
+
+    monkeypatch.setattr(Server, "connection_timeout", 0.4)
+    with playground() as (server, _):
+        with socket.create_connection(("127.0.0.1", server.server_port), timeout=2) as client:
+            started = time.monotonic()
+            while time.monotonic() - started < 2:
+                try:
+                    client.sendall(b"G")
+                    if select.select([client], [], [], 0.05)[0]:
+                        assert client.recv(1) == b""
+                        break
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+            else:
+                pytest.fail("trickling bytes kept the connection alive past its deadline")
+
+
+def test_deeply_nested_settings_are_rejected():
+    with playground() as (server, _):
+        auth = {"X-ContextCraft-Token": server.token, "Content-Type": "application/json"}
+        status, _, _ = request(server, "POST", "/api/generate", "[" * 1500 + "0" + "]" * 1500, auth)
+        assert status == 400
