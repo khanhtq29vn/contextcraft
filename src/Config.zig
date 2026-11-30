@@ -18,6 +18,7 @@ respect_gitignore: bool = true,
 include_hidden: bool = true,
 use_default_excludes: bool = true,
 exclude_patterns: []const []const u8 = &.{},
+exclude_paths: []const []const u8 = &.{},
 include_directories: []const []const u8 = &.{},
 
 pub fn validate(self: Config) !void {
@@ -29,7 +30,7 @@ pub fn validate(self: Config) !void {
 }
 
 pub fn scanOptions(self: Config) @import("repo/scan.zig").Options {
-    return .{ .workers = self.analysis_workers, .max_file_size_bytes = self.max_file_size_bytes, .respect_gitignore = self.respect_gitignore, .include_hidden = self.include_hidden, .use_default_excludes = self.use_default_excludes, .exclude_patterns = self.exclude_patterns };
+    return .{ .workers = self.analysis_workers, .max_file_size_bytes = self.max_file_size_bytes, .respect_gitignore = self.respect_gitignore, .include_hidden = self.include_hidden, .use_default_excludes = self.use_default_excludes, .exclude_patterns = self.exclude_patterns, .exclude_paths = self.exclude_paths };
 }
 
 /// The returned Parsed owns all strings and must outlive use of its Config.

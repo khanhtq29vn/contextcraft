@@ -87,8 +87,12 @@ pub fn run(init: std.process.Init) !u8 {
 fn loadAnalysis(engine: *contextcraft.Engine, io: std.Io, inputs: Inputs, config: contextcraft.Config) !contextcraft.Analysis {
     const backing = engine.backing;
     var options = config.scanOptions();
-    const exclusions = [_][]const u8{inputs.excluded_output orelse ""};
-    if (inputs.excluded_output != null) options.exclude_paths = &exclusions;
+    const exclusions = if (inputs.excluded_output) |path|
+        try std.mem.concat(backing, []const u8, &.{ options.exclude_paths, &.{path} })
+    else
+        null;
+    defer if (exclusions) |paths| backing.free(paths);
+    if (exclusions) |paths| options.exclude_paths = paths;
 
     var snapshot = (if (inputs.directory)
         contextcraft.repo.scan.directory(backing, io, inputs.root, options)

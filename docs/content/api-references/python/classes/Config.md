@@ -8,7 +8,7 @@ description: Python API reference for contextcraft.Config.
 # `contextcraft.Config`
 
 ```python
-Config(secrets: SecretPolicy = SecretPolicy(), analysis_workers: int = 0, budget_tokens: int = 16000, focus_query: str = '', focus_files: tuple[str, ...] = (), output_format: OutputFormat = 'markdown', tokenizer_encoding: Encoding = 'cl100k_base', max_tier: Level = 'full', max_file_size_bytes: int = 16 * 1024 * 1024, respect_gitignore: bool = True, include_hidden: bool = True, use_default_excludes: bool = True, exclude_patterns: tuple[str, ...] = (), include_directories: tuple[str, ...] = ()) -> None
+Config(secrets: SecretPolicy = SecretPolicy(), analysis_workers: int = 0, budget_tokens: int = 16000, focus_query: str = '', focus_files: tuple[str, ...] = (), output_format: OutputFormat = 'markdown', tokenizer_encoding: Encoding = 'cl100k_base', max_tier: Level = 'full', max_file_size_bytes: int = 16 * 1024 * 1024, respect_gitignore: bool = True, include_hidden: bool = True, use_default_excludes: bool = True, exclude_patterns: tuple[str, ...] = (), exclude_paths: tuple[str, ...] = (), include_directories: tuple[str, ...] = ()) -> None
 ```
 
 Immutable analysis and generation settings shared with the native engine.
@@ -20,6 +20,7 @@ and format, encoding, tier, and secret mode use lowercase string values.
 
 - [**analysis_workers**](#contextcraft.Config.analysis_workers) (<code>int</code>) –
 - [**budget_tokens**](#contextcraft.Config.budget_tokens) (<code>int</code>) –
+- [**exclude_paths**](#contextcraft.Config.exclude_paths) (<code>tuple\[str, ...\]</code>) –
 - [**exclude_patterns**](#contextcraft.Config.exclude_patterns) (<code>tuple\[str, ...\]</code>) –
 - [**focus_files**](#contextcraft.Config.focus_files) (<code>tuple\[str, ...\]</code>) –
 - [**focus_query**](#contextcraft.Config.focus_query) (<code>str</code>) –
@@ -47,6 +48,14 @@ analysis_workers: int = 0
 
 ```python
 budget_tokens: int = 16000
+```
+
+<a id="contextcraft.Config.exclude_paths"></a>
+
+## `contextcraft.Config.exclude_paths`
+
+```python
+exclude_paths: tuple[str, ...] = ()
 ```
 
 <a id="contextcraft.Config.exclude_patterns"></a>

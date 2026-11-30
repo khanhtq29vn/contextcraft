@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from contextcraft import Config, Engine
 
 
@@ -14,6 +15,7 @@ def run_cli(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         cwd=root,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
 
@@ -97,15 +99,18 @@ def test_size_units_and_empty_or_binary_inputs(tmp_path):
     assert run_cli(tmp_path, "--max-file-size", "4GiB").returncode == 2
 
 
-def test_output_glob_characters_do_not_exclude_other_files(tmp_path):
+@pytest.mark.parametrize("output", ["[a].json", "# report.json", "nested/[a].json"])
+def test_output_glob_characters_do_not_exclude_other_files(tmp_path, output):
     (tmp_path / "a.py").write_text("pass\n", encoding="utf-8")
-    output = "[a].json"
+    (tmp_path / "a.json").write_text("{}", encoding="utf-8")
+    (tmp_path / output).parent.mkdir(parents=True, exist_ok=True)
     result = run_cli(tmp_path, ".", "--format", "json", "-o", output)
     assert result.returncode == 0, result.stderr
     result = run_cli(tmp_path, ".", "--format", "json", "-o", output)
     assert result.returncode == 0, result.stderr
     files = json.loads((tmp_path / output).read_text(encoding="utf-8"))["files"]
     assert "a.py" in files
+    assert "a.json" in files
     assert output not in files
 
 

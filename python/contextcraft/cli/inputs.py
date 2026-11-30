@@ -46,9 +46,7 @@ class Targets:
         if not self.files:
             if output is not None and output.resolve().is_relative_to(self.root):
                 relative = output.resolve().relative_to(self.root).as_posix()
-                # Escape glob metacharacters so only this output is excluded.
-                escaped = "".join("\\" + char if char in "\\*?[]#! " else char for char in relative)
-                config = replace(config, exclude_patterns=(*config.exclude_patterns, "/" + escaped))
+                config = replace(config, exclude_paths=(*config.exclude_paths, relative))
             return engine.analyze_path(self.root, config=config)
         inputs = [self.read(path, config.max_file_size_bytes) for path in self.files]
         return engine.analyze_inputs(inputs, root=self.root, config=config)

@@ -44,6 +44,7 @@ class Config:
     include_hidden: bool = True
     use_default_excludes: bool = True
     exclude_patterns: tuple[str, ...] = ()
+    exclude_paths: tuple[str, ...] = ()
     include_directories: tuple[str, ...] = ()
 
     def _encode(self) -> bytes:

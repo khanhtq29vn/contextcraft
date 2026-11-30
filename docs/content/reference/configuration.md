@@ -23,6 +23,7 @@ directory for explicit file inputs. Use `--config` to choose another file and
   "include_hidden": true,
   "use_default_excludes": true,
   "exclude_patterns": ["tests/fixtures/"],
+  "exclude_paths": ["context.md"],
   "include_directories": ["include"],
   "secrets": {
     "mode": "redact",
@@ -52,6 +53,7 @@ directory for explicit file inputs. Use `--config` to choose another file and
 | `include_hidden`       | `true`     | Discover hidden paths                                         |
 | `use_default_excludes` | `true`     | Apply common and language-specific exclusions                 |
 | `exclude_patterns`     | `[]`       | Additional `.gitignore` patterns without negation or newlines |
+| `exclude_paths`        | `[]`       | Exact repository-relative paths with literal glob characters  |
 | `include_directories`  | `[]`       | Repository-relative C/C++ include roots                       |
 
 Worker zero selects automatic parallelism, with small inputs kept serial. The
