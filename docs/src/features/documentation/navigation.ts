@@ -36,7 +36,6 @@ export const sections: Group[] = [
       { label: "Configuration", href: "/docs/reference/configuration" },
       { label: "Language support", href: "/docs/reference/languages" },
       { label: "Output schemas", href: "/docs/reference/output-schemas" },
-      { label: "Python API", href: "/api-references/python" },
     ],
   },
   { label: "Concepts", items: [{ label: "How it works", href: "/docs/reference/architecture" }] },

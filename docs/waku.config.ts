@@ -15,6 +15,7 @@ import rehypeCodeTabs from "./plugins/rehype-code-tabs";
 import rehypeFigure from "./plugins/rehype-figure";
 
 const basePath = process.env.DOCS_BASE_PATH || "/";
+const siteUrl = process.env.DOCS_SITE_URL || "https://khanhtq29vn.github.io";
 
 export default defineConfig({
   basePath,
@@ -24,7 +25,10 @@ export default defineConfig({
     },
     optimizeDeps: { exclude: ["takumi-js"] },
     css: { transformer: "lightningcss", lightningcss: { drafts: { customMedia: true } } },
-    define: { "import.meta.env.DOCS_BASE_PATH": JSON.stringify(basePath) },
+    define: {
+      "import.meta.env.DOCS_BASE_PATH": JSON.stringify(basePath),
+      "import.meta.env.DOCS_SITE_URL": JSON.stringify(siteUrl),
+    },
     resolve: { tsconfigPaths: true },
     plugins: [
       mdx({

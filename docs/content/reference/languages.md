@@ -43,14 +43,14 @@ understanding of every construct.
 | Markdown | `.md`, `.markdown`, `.mdown`, `.mkd` | Headings, blocks, and fenced code | Local links and images | — |
 | PHP | `.php`, `.phtml`, `.php3`, `.php4`, `.php5`, `.phps` | Classes, namespaces, and declarations | Namespace imports and literal includes | Composer autoload metadata |
 | Protocol Buffers | `.proto` | Messages, enums, and services | Imports and qualified names | `buf.yaml` roots |
-| Python | `.py`, `.pyi`, `.pyw` | Declarations and docstrings | Imports and literal dynamic imports | `pyproject.toml`, setup files |
+| Python | `.py`, `.pyi`, `.pyw` | Declarations and docstrings | Imports, package initializers, and literal dynamic imports | `pyproject.toml`, setup files |
 | R | `.r`, `.R` | Functions and assignments | Source calls and package references | `DESCRIPTION` |
-| reStructuredText | `.rst`, `.rest` | Sections and directives | Include and image directives | — |
+| reStructuredText | `.rst`, `.rest` | Sections and directives | Include and image directives, Sphinx toctrees | — |
 | Ruby | `.rb`, `Gemfile`, `Rakefile`, `Brewfile`, `Vagrantfile` | Classes, modules, and declarations | `require`, `require_relative`, `load`, `autoload` | Ruby manifests |
 | Rust | `.rs` | Declarations and implementations | `use`, `mod`, include macros | Cargo manifests and workspaces |
 | Scala | `.scala`, `.sc` | Classes, objects, traits, and declarations | Import/export selectors and qualified names | Maven, Gradle, SBT metadata |
 | SCSS | `.scss` | Rules, declarations, and mixins | Imports, `@use`, `@forward`, supported assets | Node workspace metadata |
-| SQL | `.sql`, `.pgsql` | Statements and schema declarations | Schema objects and supported include commands | — |
+| SQL | `.sql`, `.pgsql` | Statements and schema declarations | Schema-object references | — |
 | Svelte | `.svelte` | Component structure and embedded syntax | Host assets and embedded imports | Node packages and workspaces |
 | Swift | `.swift` | Declarations and extensions | Imports and local symbols | `Package.swift` |
 | TOML | `.toml` | Table headers, keys, and values | No extractor | — |
