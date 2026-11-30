@@ -6,8 +6,16 @@ const File = @import("../../repo/File.zig");
 const common = @import("../../repo/path.zig");
 const Options = @import("../../resolve/Options.zig");
 
-pub const IncludeDirectory = struct { path: []const u8, kind: enum { quote, normal, system } };
+pub const IncludeDirectory = struct { path: []const u8, kind: enum { quote, normal, system, after } };
 pub const Search = struct { file: ?File.Id, scope: []const u8, directories: []const IncludeDirectory };
+
+const include_flags = [_]struct { []const u8, @FieldType(IncludeDirectory, "kind") }{
+    .{ "-iquote", .quote },
+    .{ "-isystem", .system },
+    .{ "-idirafter", .after },
+    .{ "-I", .normal },
+    .{ "/I", .normal },
+};
 
 pub fn discover(allocator: std.mem.Allocator, sources: []const File, index: *const Index, options: Options) ![]const Search {
     var searches: std.ArrayList(Search) = .empty;
@@ -50,9 +58,10 @@ pub fn discover(allocator: std.mem.Allocator, sources: []const File, index: *con
                 var include: ?[]const u8 = null;
                 var kind: @FieldType(IncludeDirectory, "kind") = .normal;
 
-                for ([_][]const u8{ "-iquote", "-isystem", "-I" }) |flag| {
+                for (include_flags) |entry| {
+                    const flag, const flag_kind = entry;
                     if (!std.mem.startsWith(u8, arg, flag)) continue;
-                    kind = if (std.mem.eql(u8, flag, "-iquote")) .quote else if (std.mem.eql(u8, flag, "-isystem")) .system else .normal;
+                    kind = flag_kind;
                     if (arg.len == flag.len) {
                         i += 1;
                         if (i < args.items.len) include = args.items[i];
@@ -87,7 +96,7 @@ pub fn resolve(allocator: std.mem.Allocator, sources: []const File, index: *cons
     }
 
     // Compiler search classes have fixed precedence, regardless of flag order.
-    for ([_]@FieldType(IncludeDirectory, "kind"){ .quote, .normal, .system }) |kind| {
+    for ([_]@FieldType(IncludeDirectory, "kind"){ .quote, .normal, .system, .after }) |kind| {
         if (kind == .quote and !quoted) continue;
         if (kind == .normal) {
             for (options.include_directories) |directory| {

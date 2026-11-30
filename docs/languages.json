@@ -62,7 +62,7 @@
   "python": {
     "name": "Python",
     "outlines": "Declarations and docstrings",
-    "references": "Imports and literal dynamic imports",
+    "references": "Imports, package initializers, and literal dynamic imports",
     "projects": "`pyproject.toml`, setup files"
   },
   "elixir": {
@@ -176,7 +176,7 @@
   "rst": {
     "name": "reStructuredText",
     "outlines": "Sections and directives",
-    "references": "Include and image directives",
+    "references": "Include and image directives, Sphinx toctrees",
     "projects": "—"
   },
   "css": {
@@ -206,7 +206,7 @@
   "sql": {
     "name": "SQL",
     "outlines": "Statements and schema declarations",
-    "references": "Schema objects and supported include commands",
+    "references": "Schema-object references",
     "projects": "—"
   },
   "java": {

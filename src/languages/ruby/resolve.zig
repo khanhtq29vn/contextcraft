@@ -1,3 +1,4 @@
+const std = @import("std");
 const Context = @import("../../resolve/Context.zig");
 const Ref = @import("../../analysis/references.zig").ModuleImport;
 const path = @import("../../repo/path.zig");
@@ -13,7 +14,15 @@ pub fn resolve(c: *Context, ref: Ref) !bool {
         return false;
     }
 
-    if (ref.mode != .module) return paths.resolve(c, ref);
+    if (ref.mode == .file) {
+        if (ref.repository_relative) return paths.resolve(c, ref);
+
+        const base = try paths.base(c, ref) orelse return false;
+        const extensions: []const []const u8 = if (std.fs.path.extension(base).len == 0) &.{".rb"} else &.{};
+        _ = try c.probe(base, extensions, &.{});
+
+        return false;
+    }
 
     const roots: []const []const u8 = if (c.project()) |p| p.source_roots else &.{ "lib", "" };
 

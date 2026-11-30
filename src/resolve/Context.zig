@@ -55,14 +55,21 @@ pub fn probe(c: *@This(), base: []const u8, extensions: []const []const u8, dire
     return false;
 }
 
-/// This buffer is used only for immediate Index.get calls, which retain no key.
 fn probePath(c: *@This(), base: []const u8, separator: []const u8, suffix: []const u8) !bool {
+    const id = try c.pathId(base, separator, suffix) orelse return false;
+    try c.add(id);
+
+    return true;
+}
+
+/// Reuses the path buffer for an immediate lookup without adding a candidate.
+pub fn pathId(c: *@This(), base: []const u8, separator: []const u8, suffix: []const u8) !?File.Id {
     c.path_buffer.clearRetainingCapacity();
     try c.path_buffer.appendSlice(c.scratch, base);
     try c.path_buffer.appendSlice(c.scratch, separator);
     try c.path_buffer.appendSlice(c.scratch, suffix);
 
-    return c.exact(c.path_buffer.items);
+    return c.index.get(c.path_buffer.items);
 }
 
 pub fn projectRoot(c: *@This()) []const u8 {

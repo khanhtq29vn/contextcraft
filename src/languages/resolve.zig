@@ -25,6 +25,7 @@ pub fn resolve(c: *Context, ref: Ref) !Candidates {
         .php => try resolveWith(@import("php/resolve.zig"), c, ref),
         .sql => try resolveWith(@import("sql/resolve.zig"), c, ref),
         .graphql => try resolveWith(@import("graphql/resolve.zig"), c, ref),
+        .rst => try resolveWith(@import("rst/resolve.zig"), c, ref),
         .make => try resolveWith(@import("make/resolve.zig"), c, ref),
         .just => try resolveWith(@import("just/resolve.zig"), c, ref),
         .jvm => try resolveWith(@import("jvm/resolve.zig"), c, ref),

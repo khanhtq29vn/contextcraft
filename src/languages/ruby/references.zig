@@ -14,13 +14,14 @@ pub fn collect(c: *Context, current: ts.TSNode) !void {
     } else if (std.mem.eql(u8, kind, "call")) {
         const method = c.text(s.node.field(current, "method"));
         const relative = std.mem.eql(u8, method, "require_relative");
-        if (relative or std.mem.eql(u8, method, "require") or std.mem.eql(u8, method, "load") or std.mem.eql(u8, method, "autoload")) {
+        const load = std.mem.eql(u8, method, "load");
+        if (relative or load or std.mem.eql(u8, method, "require") or std.mem.eql(u8, method, "autoload")) {
             const args = s.node.field(current, "arguments");
             const count = s.node.namedChildCount(args);
             const index: u32 = if (std.mem.eql(u8, method, "autoload")) 1 else 0;
             if (count <= index) return c.dynamic(current);
             const name = try c.literal(s.node.namedChild(args, index)) orelse return c.dynamic(current);
-            try c.emit(.{ .kind = .ruby, .name = name, .span = s.node.span(current), .mode = if (relative or std.mem.eql(u8, method, "load")) .file else .module });
+            try c.emit(.{ .kind = .ruby, .name = name, .span = s.node.span(current), .mode = if (relative or load) .file else .module, .repository_relative = load });
         }
 
         const receiver = s.node.field(current, "receiver");

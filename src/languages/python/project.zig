@@ -8,6 +8,8 @@ const toml = @import("../../manifest/toml.zig");
 pub const supported_languages: []const @import("../registry.zig").Id = &.{.python};
 
 pub fn read(context: *Context, source: []const u8, name: []const u8) !bool {
+    if (std.mem.eql(u8, name, "setup.py") and !try @import("setup_script.zig").matches(context.scratch, source)) return false;
+
     const storage = context.storage;
     const scratch = context.scratch;
     var project = context.project;
