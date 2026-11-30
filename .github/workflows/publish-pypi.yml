@@ -39,6 +39,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           cache-key: python-manylinux-${{ matrix.arch }}-yaml-git
+          cache-size-limit: 8192
       - name: Select Python
         run: echo '/opt/python/cp312-cp312/bin' >> "$GITHUB_PATH"
       - name: Validate release version
@@ -90,6 +91,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           cache-key: python-${{ matrix.os }}-yaml-git
+          cache-size-limit: 8192
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
