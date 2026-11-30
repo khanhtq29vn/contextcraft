@@ -28,12 +28,21 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           cache-key: ci
+          cache-size-limit: 4096
+      - name: Cache Zig package downloads
+        uses: actions/cache@v5
+        with:
+          path: zig-pkg
+          key: zig-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build.zig.zon', 'pkg/quicktok/build.zig.zon') }}
+          restore-keys: |
+            zig-packages-${{ runner.os }}-${{ runner.arch }}-
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
+          cache-suffix: native-ci
           python-version: "3.12"
       - name: Install workspace
-        run: uv sync --locked
+        run: uv sync --locked --no-editable
       - uses: pnpm/action-setup@v6
         if: runner.os == 'Linux'
       - uses: actions/setup-node@v7
