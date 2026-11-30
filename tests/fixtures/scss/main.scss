@@ -1,0 +1,5 @@
+@use "./theme";
+
+.hello {
+  color: theme.$color;
+}

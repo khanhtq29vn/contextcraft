@@ -131,56 +131,47 @@ def test_tokenizer_batch_and_closed_handle():
         counter.count("hello")
 
 
+@pytest.mark.parametrize("mode", ["directory", "in_memory"])
 @pytest.mark.parametrize(
-    ("importer", "source", "dependency", "dependency_source"),
+    ("fixture", "importer", "dependency"),
     [
-        (
-            "main.ts",
-            'import { hello } from "./helper";\nhello();\n',
-            "helper.ts",
-            "export function hello() {}\n",
-        ),
-        (
-            "main.js",
-            'import { hello } from "./helper.js";\nhello();\n',
-            "helper.js",
-            "export function hello() {}\n",
-        ),
-        (
-            "main.c",
-            '#include "helper.h"\nint main() { return hello(); }\n',
-            "helper.h",
-            "int hello(void);\n",
-        ),
-        (
-            "main.css",
-            '@import "./theme.css";\n.main { color: red; }\n',
-            "theme.css",
-            ".theme { color: blue; }\n",
-        ),
-        ("main.scss", '@use "./theme";\n.main { color: red; }\n', "_theme.scss", "$color: blue;\n"),
-        (
-            "app/Main.scala",
-            "package app\nimport lib.Helper\nobject Main {}\n",
-            "lib/Helper.scala",
-            "package lib\nobject Helper {}\n",
-        ),
-        (
-            "app/Main.cs",
-            "using Lib;\nclass Main {}\n",
-            "lib/Helper.cs",
-            "namespace Lib { public class Helper {} }\n",
-        ),
+        ("javascript", "main.js", "helper.js"),
+        ("typescript", "main.ts", "helper.ts"),
+        ("rust", "src/lib.rs", "src/helper.rs"),
+        ("c", "main.c", "helper.h"),
+        ("cpp", "main.cpp", "greeting.hpp"),
+        ("css", "main.css", "theme.css"),
+        ("scss", "main.scss", "_theme.scss"),
+        ("scala", "app/Main.scala", "lib/Helper.scala"),
+        ("csharp", "app/Main.cs", "lib/Helper.cs"),
     ],
 )
-def test_language_imports_resolve(importer, source, dependency, dependency_source):
-    with (
-        Engine() as engine,
-        engine.analyze_inputs(
-            [Input(importer, source), Input(dependency, dependency_source)]
-        ) as analysis,
-    ):
+def test_language_fixtures_resolve_imports(fixture, importer, dependency, mode):
+    root = FIXTURES / fixture
+    with Engine() as engine:
+        if mode == "directory":
+            analysis = engine.analyze_path(root)
+        else:
+            inputs = [
+                Input(path.relative_to(root).as_posix(), path.read_bytes())
+                for path in sorted(root.rglob("*"))
+                if path.is_file()
+            ]
+            analysis = engine.analyze_inputs(inputs)
+        with analysis:
+            metadata = analysis.metadata()
+            paths = {file.id: file.path for file in metadata.files}
+            edges = {(paths[edge.importer], paths[edge.dependency]) for edge in metadata.edges}
+            assert (importer, dependency) in edges
+            assert not any(file.has_syntax_errors for file in metadata.files)
+
+
+def test_xcode_fixture_resolves_target_modules():
+    with Engine() as engine, engine.analyze_path(FIXTURES / "xcode") as analysis:
         metadata = analysis.metadata()
         paths = {file.id: file.path for file in metadata.files}
         edges = {(paths[edge.importer], paths[edge.dependency]) for edge in metadata.edges}
-        assert (importer, dependency) in edges
+        assert metadata.project_count == 2
+        assert ("App/Main.swift", "Lib/Core.swift") in edges
+        assert ("App/Main.swift", "Shared/Utility.swift") in edges
+        assert ("App/Main.swift", "Shared/Excluded.swift") not in edges

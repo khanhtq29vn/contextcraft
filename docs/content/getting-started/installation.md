@@ -38,7 +38,7 @@ To run without installing a persistent tool environment:
 uvx --from 'contextcraft-ai[cli]' contextcraft . --budget 8000 -o context.md
 ```
 
-The package requires Python 3.12 or newer. The `cli` extra installs Click, and
+The package requires Python 3.10 or newer. The `cli` extra installs Click, and
 `python -m contextcraft` runs the same Python interface as `contextcraft`.
 Both use the native Zig library for analysis and generation.
 

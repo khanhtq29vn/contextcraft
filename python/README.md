@@ -4,7 +4,7 @@ Generate ranked codebase context within an exact token budget using the Zig engi
 through a typed Python SDK.
 
 [![PyPI](https://img.shields.io/pypi/v/contextcraft-ai.svg)](https://pypi.org/project/contextcraft-ai/)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/khanhtq29vn/contextcraft/blob/main/LICENSE)
 
 [Documentation](https://khanhtq29vn.github.io/contextcraft/docs/) ·

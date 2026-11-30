@@ -5,7 +5,16 @@ from pathlib import Path
 import pytest
 from contextcraft import Config, Engine, Input
 
-FIXTURES = Path(__file__).resolve().parents[2] / "tests/fixtures/xcode"
+FIXTURES = Path(__file__).resolve().parents[2] / "tests/fixtures"
+
+
+def fixture_inputs(name):
+    root = FIXTURES / name
+    return [
+        Input(path.relative_to(root).as_posix(), path.read_bytes())
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    ]
 
 
 def graph(inputs, workers=0):
@@ -20,22 +29,7 @@ def graph(inputs, workers=0):
 
 @pytest.mark.parametrize("workers", [1, 3])
 def test_docker_context_ignores_flags_and_nested_builds(workers):
-    inputs = [
-        Input(
-            "Dockerfile",
-            "FROM scratch\nCOPY --exclude=src/drop.* src/ /app/\nCOPY assets/[ab].txt /assets/\nONBUILD COPY trigger.txt /trigger\nCOPY --from=stage stage.txt /stage\nADD https://example.com/remote /remote\nCOPY ../outside.txt /bad\n",
-        ),
-        Input(".dockerignore", "src/*\n!src/keep.py\nassets/b.txt\n"),
-        Input("src/keep.py", "pass\n"),
-        Input("src/drop.py", "pass\n"),
-        Input("src/secret.py", "pass\n"),
-        Input("assets/a.txt", "a"),
-        Input("assets/b.txt", "b"),
-        Input("assets/c.txt", "c"),
-        Input("trigger.txt", "trigger"),
-        Input("stage.txt", "stage"),
-        Input("nested/Dockerfile", "FROM scratch\nCOPY src/ /app\n"),
-    ]
+    inputs = fixture_inputs("docker")
     edges = graph(inputs, workers)
     assert {edge for edge in edges if edge[0] == "Dockerfile"} == {
         ("Dockerfile", "src/keep.py"),
@@ -62,24 +56,11 @@ def test_docker_specific_ignore_overrides_root_and_copy_excludes():
 
 
 def test_xcode_targets_synchronized_groups_and_cross_project_dependencies():
-    inputs = [
-        Input(path.relative_to(FIXTURES).as_posix(), path.read_text())
-        for path in sorted(FIXTURES.rglob("*"))
-        if path.is_file()
-    ]
-    inputs += [
-        Input("App/Main.swift", "import UtilModule\nimport LibKit\nstruct Main {}\n"),
-        Input("App/Peer.swift", "import LibKit\nstruct Peer {}\n"),
-        Input("App/Unused.swift", "import LibKit\nstruct Unused {}\n"),
-        Input("Shared/Util.swift", "struct Util {}\n"),
-        Input("Shared/Excluded.swift", "struct Excluded {}\n"),
-        Input("Lib/Core.swift", "public struct Core {}\n"),
-        Input("Lib/Unrelated.swift", "public struct Unrelated {}\n"),
-    ]
+    inputs = fixture_inputs("xcode")
     edges = graph(inputs)
     assert ("App/Peer.swift", "Lib/Core.swift") in edges
     assert ("App/Main.swift", "App/Peer.swift") not in edges
-    assert ("App/Main.swift", "Shared/Util.swift") in edges
+    assert ("App/Main.swift", "Shared/Utility.swift") in edges
     assert ("App/Main.swift", "Lib/Core.swift") in edges
     assert not any(
         edge[0] == "App/Unused.swift" or edge[1].endswith(("Excluded.swift", "Unrelated.swift"))

@@ -8,10 +8,12 @@ import threading
 import weakref
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
-from typing import Self
+from typing import TypeVar
 
 from ._native import Error, check
 from .errors import ClosedHandleError, ContextCraftError
+
+_Handle = TypeVar("_Handle", bound="Handle")
 
 
 def _release(release: Callable[..., None], pointer: c.c_void_p, pid: int) -> None:
@@ -37,7 +39,7 @@ class Handle:
             raise ContextCraftError("Create a new native handle after fork")
 
     @contextmanager
-    def _locked(self) -> Generator[None]:
+    def _locked(self) -> Generator[None, None, None]:
         # Check before touching a lock potentially owned by a vanished thread.
         self._require_process()
         with self._lock:
@@ -69,7 +71,7 @@ class Handle:
         with self._locked():
             self._finalizer()
 
-    def __enter__(self) -> Self:
+    def __enter__(self: _Handle) -> _Handle:
         with self._locked():
             self._require_open()
         return self
