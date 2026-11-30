@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import os
-import stat
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import click
 
-from .. import Analysis, Config, Engine, Input
+from .. import Analysis, Config, Engine
 
 
 @dataclass(frozen=True)
@@ -25,7 +24,7 @@ class Targets:
         root = Path.cwd().resolve()
         seen: set[Path] = set()
         for target in targets:
-            if target.is_absolute() or "\\" in str(target) or ":" in str(target):
+            if target.is_absolute() or "\\" in target.as_posix() or ":" in target.as_posix():
                 raise click.UsageError("explicit files must be repository-relative paths")
             resolved = target.resolve(strict=True)
             if not resolved.is_relative_to(root) or target.is_symlink() or not target.is_file():
@@ -48,22 +47,4 @@ class Targets:
                 relative = output.resolve().relative_to(self.root).as_posix()
                 config = replace(config, exclude_paths=(*config.exclude_paths, relative))
             return engine.analyze_path(self.root, config=config)
-        inputs = [self.read(path, config.max_file_size_bytes) for path in self.files]
-        return engine.analyze_inputs(inputs, root=self.root, config=config)
-
-    def read(self, path: Path, limit: int) -> Input:
-        descriptor = os.open(
-            path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-        )
-        with os.fdopen(descriptor, "rb") as file:
-            info = os.fstat(file.fileno())
-            if not stat.S_ISREG(info.st_mode):
-                raise click.UsageError(f"expected a regular file: {path}")
-            source = file.read(limit + 1) if info.st_size <= limit else b""
-        text = None
-        if info.st_size <= limit and len(source) <= limit and b"\x00" not in source:
-            try:
-                text = source.decode("utf-8")
-            except UnicodeDecodeError:
-                pass
-        return Input(path.resolve().relative_to(self.root).as_posix(), text)
+        return engine.analyze_files(self.files, root=self.root, config=config)

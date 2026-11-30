@@ -48,6 +48,8 @@ uint32_t cc_abi_version(void);
 int cc_engine_new(cc_engine **out, cc_error *error);
 void cc_engine_free(cc_engine *engine);
 int cc_engine_analyze_path(cc_engine *, cc_bytes root, cc_bytes config_json, cc_analysis **out, cc_error *);
+/* Read explicit repository-relative paths without discovery exclusions. */
+int cc_engine_analyze_files(cc_engine *, cc_bytes root, const cc_bytes *paths, size_t count, cc_bytes config_json, cc_analysis **out, cc_error *);
 int cc_engine_analyze_inputs(cc_engine *, const cc_input *, size_t count, cc_bytes root, cc_bytes config_json, cc_analysis **out, cc_error *);
 void cc_analysis_free(cc_analysis *);
 int cc_analysis_metadata(const cc_analysis *, cc_bytes *out, cc_error *);

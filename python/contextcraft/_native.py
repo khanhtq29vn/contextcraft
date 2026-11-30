@@ -122,6 +122,12 @@ class Native:
         self.analyze_path = _bind(
             self._lib, "cc_engine_analyze_path", [handle, Bytes, Bytes, output, error], c.c_int
         )
+        self.analyze_files = _bind(
+            self._lib,
+            "cc_engine_analyze_files",
+            [handle, Bytes, c.POINTER(Bytes), c.c_size_t, Bytes, output, error],
+            c.c_int,
+        )
         self.analyze_inputs = _bind(
             self._lib,
             "cc_engine_analyze_inputs",

@@ -57,6 +57,21 @@ class NativeBuildHook(BuildHookInterface):
         cache = source / ".zig-cache"
         cache.mkdir(exist_ok=True)
         self._stage = Path(tempfile.mkdtemp(prefix="python-", dir=cache))
+        try:
+            self._build(version, build_data, source, package, include)
+        except BaseException:
+            self._cleanup()
+            raise
+
+    def _build(
+        self,
+        version: str,
+        build_data: dict[str, Any],
+        source: Path,
+        package: Path,
+        include: dict[str, str],
+    ) -> None:
+        assert self._stage is not None
         command = [
             os.environ.get("ZIG", "zig"),
             "build",
@@ -109,9 +124,16 @@ class NativeBuildHook(BuildHookInterface):
                 destination = package / "contextcraft" / directory
                 destination.mkdir(exist_ok=True)
                 temporary = destination / f".{native_file.name}.{os.getpid()}.tmp"
-                shutil.copy2(native_file, temporary)
-                temporary.replace(destination / native_file.name)
+                try:
+                    shutil.copy2(native_file, temporary)
+                    temporary.replace(destination / native_file.name)
+                finally:
+                    temporary.unlink(missing_ok=True)
 
     def finalize(self, version: str, build_data: dict[str, Any], artifact_path: str) -> None:
+        self._cleanup()
+
+    def _cleanup(self) -> None:
         if self._stage is not None:
             shutil.rmtree(self._stage)
+            self._stage = None

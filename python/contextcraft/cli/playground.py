@@ -5,14 +5,16 @@ from __future__ import annotations
 import hmac
 import json
 import secrets
+import socket
+import sys
 import threading
 import webbrowser
-from dataclasses import asdict, replace
+from dataclasses import dataclass, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from typing import Any, cast
 
-from .. import Analysis, Artifact, Config, ContextCraftError, Engine
+from .. import Analysis, Artifact, Config, ContextCraftError, Engine, File
 from .settings import decode
 
 SETTING_KEYS = ("budget_tokens", "focus_query", "output_format", "tokenizer_encoding", "max_tier")
@@ -43,18 +45,34 @@ def apply_settings(base: Config, value: dict[str, Any]) -> Config:
     return replace(base, **value)
 
 
-def snapshot(analysis: Analysis, artifact: Artifact, config: Config) -> dict[str, Any]:
-    metadata = analysis.metadata()
+@dataclass(frozen=True, slots=True)
+class Repository:
+    """Only the immutable metadata needed by the UI, with no resolution payloads."""
+
+    files: tuple[File, ...]
+    edge_count: int
+    project_count: int
+
+    @classmethod
+    def read(cls, analysis: Analysis) -> Repository:
+        metadata = analysis.metadata()
+        return cls(metadata.files, len(metadata.edges), metadata.project_count)
+
+
+def encode(value: dict[str, Any]) -> bytes:
+    return json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def snapshot(metadata: Repository, artifact: Artifact, config: Config) -> dict[str, Any]:
     protected = {finding.file for finding in artifact.findings}
     hidden_paths = {finding.file for finding in artifact.findings if finding.location == "path"}
-    values = asdict(config)
     return {
-        "settings": {key: values[key] for key in SETTING_KEYS},
+        "settings": {key: getattr(config, key) for key in SETTING_KEYS},
         "secret_mode": config.secrets.mode,
         "tokens": artifact.tokens,
         "listing_count": artifact.listing_count,
         "project_count": metadata.project_count,
-        "edge_count": len(metadata.edges),
+        "edge_count": metadata.edge_count,
         "protected_count": len(artifact.findings),
         "files": [
             {
@@ -77,15 +95,17 @@ class Server(ThreadingHTTPServer):
 
     daemon_threads = False
     request_queue_size = 8
+    connection_timeout = 30.0
 
     def __init__(
         self, engine: Engine, analysis: Analysis, artifact: Artifact, config: Config, port: int = 0
     ) -> None:
-        apply_settings(config, {key: asdict(config)[key] for key in SETTING_KEYS})
+        apply_settings(config, {key: getattr(config, key) for key in SETTING_KEYS})
         self.engine = engine
         self.analysis = analysis
         self.config = config
-        self.initial = snapshot(analysis, artifact, config)
+        self.repository = Repository.read(analysis)
+        self.initial = encode(snapshot(self.repository, artifact, config))
         self.html = files("contextcraft.cli").joinpath("index.html").read_bytes()
         self.token = secrets.token_hex(32)
         self.slots = threading.BoundedSemaphore(8)
@@ -95,11 +115,13 @@ class Server(ThreadingHTTPServer):
 
     def get_request(self) -> Any:
         connection, address = super().get_request()
-        connection.settimeout(30)
+        connection.settimeout(self.connection_timeout)
         return connection, address
 
     def process_request(self, request: Any, client_address: Any) -> None:
-        self.slots.acquire()
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
         try:
             super().process_request(request, client_address)
         except BaseException:
@@ -107,10 +129,28 @@ class Server(ThreadingHTTPServer):
             raise
 
     def process_request_thread(self, request: Any, client_address: Any) -> None:
+        # A socket timeout alone can be extended indefinitely by trickling bytes.
+        deadline = threading.Timer(self.connection_timeout, self.expire, args=(request,))
+        deadline.daemon = True
         try:
+            deadline.start()
             super().process_request_thread(request, client_address)
         finally:
+            deadline.cancel()
+            if deadline.ident is not None:
+                deadline.join()
             self.slots.release()
+
+    @staticmethod
+    def expire(request: socket.socket) -> None:
+        try:
+            request.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        if not isinstance(sys.exception(), (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -129,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
         content_type: str = "text/plain; charset=utf-8",
     ) -> None:
         if isinstance(body, dict):
-            content = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
+            content = encode(body)
             content_type = "application/json; charset=utf-8"
         else:
             content = body.encode("utf-8") if isinstance(body, str) else body
@@ -174,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             self.reply(200, self.session.html, "text/html; charset=utf-8")
         elif self.path == "/api/state":
-            self.reply(200, self.session.initial)
+            self.reply(200, self.session.initial, "application/json; charset=utf-8")
         else:
             self.reply(404, "Not found")
 
@@ -202,12 +242,15 @@ class Handler(BaseHTTPRequestHandler):
             if len(body) != length:
                 raise ValueError("incomplete request body")
             config = apply_settings(self.session.config, decode(body.decode("utf-8")))
+        except RecursionError:
+            self.reply(400, "Settings are nested too deeply")
+            return
         except ValueError as error:
             self.reply(400, str(error))
             return
         try:
             artifact = self.session.engine.generate(self.session.analysis, config)
-            self.reply(200, snapshot(self.session.analysis, artifact, config))
+            self.reply(200, snapshot(self.session.repository, artifact, config))
         except (ValueError, ContextCraftError, MemoryError):
             self.reply(422, "Generation failed")
 

@@ -21,6 +21,7 @@ Use it as a context manager to release native resources when finished.
 
 **Functions:**
 
+- [**analyze_files**](#contextcraft.Engine.analyze_files) – Read explicit repository-relative files through the native source loader.
 - [**analyze_inputs**](#contextcraft.Engine.analyze_inputs) – Analyze supplied sources without reading them from the filesystem.
 - [**analyze_path**](#contextcraft.Engine.analyze_path) – Scan a directory and return a reusable, independently owned analysis.
 - [**close**](#contextcraft.Engine.close) – Release native resources, with repeated calls safely ignored.
@@ -31,6 +32,20 @@ Use it as a context manager to release native resources when finished.
 
 - [**closed**](#contextcraft.Engine.closed) (<code>bool</code>) – Whether native resources have been released.
 - [**config**](#contextcraft.Engine.config) (<code>[Config](Config.md#contextcraft.Config)</code>) – Default immutable configuration used when creating new analyses.
+
+<a id="contextcraft.Engine.analyze_files"></a>
+
+## `contextcraft.Engine.analyze_files`
+
+```python
+analyze_files(paths: Iterable[str | os.PathLike[str]], *, root: str | os.PathLike[str] = '.', config: Config | None = None) -> Analysis
+```
+
+Read explicit repository-relative files through the native source loader.
+
+Discovery exclusions are bypassed. Paths cannot escape the root, sources
+obey the configured size limit, and unreadable or nonregular files fail.
+Binary, invalid UTF-8, and oversized sources remain path-only entries.
 
 <a id="contextcraft.Engine.analyze_inputs"></a>
 

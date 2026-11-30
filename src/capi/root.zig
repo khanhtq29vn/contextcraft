@@ -71,15 +71,60 @@ pub export fn cc_engine_analyze_path(engine: ?*Engine, root_bytes: Bytes, config
 
     var snapshot = cc.repo.scan.directory(allocator, io, root, config.value.scanOptions()) catch |err| return errors.fail(failure, err, null);
     defer snapshot.deinit();
-    const absolute = std.Io.Dir.cwd().realPathFileAlloc(io, root, allocator) catch |err| return errors.fail(failure, err, null);
+    return finishSnapshot(self, &snapshot, config.value, root, out, failure);
+}
+
+/// Explicit paths use the same bounded, beneath-root loader as the native CLI.
+pub export fn cc_engine_analyze_files(engine: ?*Engine, root_bytes: Bytes, paths: ?[*]const Bytes, count: usize, config_bytes: Bytes, output: ?*?*cc.Analysis, failure: ?*Error) c_int {
+    errors.clear(failure);
+    const out = output orelse return errors.fail(failure, error.InvalidArgument, null);
+    out.* = null;
+    const self = engine orelse return errors.fail(failure, error.InvalidArgument, null);
+    if (count > 0 and paths == null) return errors.fail(failure, error.InvalidArgument, null);
+    const root = root_bytes.slice() catch |err| return errors.fail(failure, err, null);
+    if (root.len == 0 or std.mem.indexOfScalar(u8, root, 0) != null) return errors.fail(failure, error.InvalidPath, null);
+    const config = configFrom(config_bytes) catch |err| return errors.fail(failure, err, null);
+    defer config.deinit();
+
+    var temporary = std.heap.ArenaAllocator.init(allocator);
+    defer temporary.deinit();
+    const scratch = temporary.allocator();
+    const names = scratch.alloc([]const u8, count) catch |err| return errors.fail(failure, err, null);
+    var seen: std.StringHashMapUnmanaged(void) = .empty;
+
+    if (paths) |values| for (values[0..count], names, 0..) |value, *name, id| {
+        const input = value.slice() catch |err| return errors.fail(failure, err, null);
+        const diagnostic: cc.Diagnostic = .{ .file = id, .stage = .input };
+        name.* = (cc.repo.path.normalize(scratch, "", input) catch |err| return errors.fail(failure, err, diagnostic)) orelse return errors.fail(failure, error.InvalidPath, diagnostic);
+        const entry = seen.getOrPut(scratch, name.*) catch |err| return errors.fail(failure, err, diagnostic);
+        if (entry.found_existing) return errors.fail(failure, error.DuplicatePath, diagnostic);
+    };
+
+    var snapshot = cc.repo.scan.readFiles(allocator, self.io_backend.io(), root, names, config.value.scanOptions()) catch |err| return errors.fail(failure, err, null);
+    defer snapshot.deinit();
+
+    for (snapshot.omissions) |omission| {
+        const diagnostic: cc.Diagnostic = .{ .file = omission.file, .stage = .input };
+        switch (omission.reason) {
+            .binary, .invalid_utf8, .too_large => continue,
+            .not_regular_file => return errors.fail(failure, error.InvalidPath, diagnostic),
+            .unreadable => |err| return errors.fail(failure, err, diagnostic),
+        }
+    }
+
+    return finishSnapshot(self, &snapshot, config.value, root, out, failure);
+}
+
+fn finishSnapshot(self: *Engine, snapshot: *cc.Snapshot, config: cc.Config, root: []const u8, out: *?*cc.Analysis, failure: ?*Error) c_int {
+    const absolute = std.Io.Dir.cwd().realPathFileAlloc(self.io_backend.io(), root, allocator) catch |err| return errors.fail(failure, err, null);
     defer allocator.free(absolute);
     const analysis = allocator.create(cc.Analysis) catch |err| return errors.fail(failure, err, null);
     var diagnostic: ?cc.Diagnostic = null;
 
-    analysis.* = self.value.analyzeSnapshot(&snapshot, .{
-        .workers = config.value.analysis_workers,
+    analysis.* = self.value.analyzeSnapshot(snapshot, .{
+        .workers = config.analysis_workers,
         .root_path = absolute,
-        .include_directories = config.value.include_directories,
+        .include_directories = config.include_directories,
         .diagnostic = &diagnostic,
     }) catch |err| {
         allocator.destroy(analysis);

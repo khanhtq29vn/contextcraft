@@ -133,6 +133,35 @@ class Engine(Handle):
             )
         return analysis
 
+    def analyze_files(
+        self,
+        paths: Iterable[str | os.PathLike[str]],
+        *,
+        root: str | os.PathLike[str] = ".",
+        config: Config | None = None,
+    ) -> Analysis:
+        """Read explicit repository-relative files through the native source loader.
+
+        Discovery exclusions are bypassed. Paths cannot escape the root, sources
+        obey the configured size limit, and unreadable or nonregular files fail.
+        Binary, invalid UTF-8, and oversized sources remain path-only entries.
+        """
+        settings = config or self._config
+        values = [Bytes.encode(os.fsencode(os.fspath(path).replace(os.sep, "/"))) for path in paths]
+        array = (Bytes * len(values))(*values)
+        lib = native()
+        analysis = Analysis(settings)
+        with self._locked():
+            analysis._initialize(
+                lib.analyze_files,
+                self._require_open(),
+                Bytes.encode(os.fsencode(os.path.abspath(root))),
+                array,
+                len(values),
+                Bytes.encode(settings._encode()),
+            )
+        return analysis
+
     def analyze_inputs(
         self,
         inputs: Iterable[Input],

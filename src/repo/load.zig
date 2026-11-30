@@ -94,12 +94,14 @@ const Worker = struct {
 
     fn run(self: *Worker) void {
         const shared = self.shared;
+        var directory: SourceDirectory = .{ .root = shared.dir, .io = shared.io };
+        defer directory.deinit();
 
         while (!shared.cancelled.load(.acquire)) {
             const id = shared.next.fetchAdd(1, .monotonic);
             if (id >= shared.inputs.len) break;
             const input = &shared.inputs[id];
-            const result = readSource(shared.backing, shared.io, shared.dir, input.path, shared.limit) catch |err| {
+            const result = readSource(shared.backing, &directory, input.path, shared.limit) catch |err| {
                 self.failure = err;
                 self.error_file = id;
                 shared.cancelled.store(true, .release);
@@ -119,13 +121,58 @@ const ReadResult = union(enum) {
     omitted: @FieldType(Omission, "reason"),
 };
 
-fn readSource(backing: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, path: []const u8, limit: usize) ReadError!ReadResult {
+/// Each worker retains one parent handle. Prefixes borrow stable input paths,
+/// and all handles close before the snapshot leaves the loader.
+const SourceDirectory = struct {
+    root: std.Io.Dir,
+    io: std.Io,
+    parent: ?std.Io.Dir = null,
+    prefix: []const u8 = "",
+
+    fn deinit(self: *SourceDirectory) void {
+        if (self.parent) |parent| parent.close(self.io);
+        self.parent = null;
+        self.prefix = "";
+    }
+
+    fn openParent(self: *SourceDirectory, path: []const u8) !std.Io.Dir {
+        const prefix = paths.directory(path);
+        if (prefix.len == 0) return self.root;
+        if (self.parent != null and std.mem.eql(u8, self.prefix, prefix)) return self.parent.?;
+
+        self.deinit();
+        errdefer self.deinit();
+        var components = std.mem.splitScalar(u8, prefix, '/');
+
+        // resolve_beneath is ignored on some platforms. Open every component
+        // without following symlinks, using the previous handle as its root.
+        while (components.next()) |component| {
+            const child = try (self.parent orelse self.root).openDir(self.io, component, .{ .follow_symlinks = false });
+            if (self.parent) |parent| parent.close(self.io);
+            self.parent = child;
+
+            // Windows may open the reparse point itself rather than rejecting it.
+            if (@import("builtin").os.tag == .windows) {
+                if ((try child.stat(self.io)).kind != .directory) return error.NotDir;
+            }
+        }
+
+        self.prefix = prefix;
+        return self.parent.?;
+    }
+};
+
+fn readSource(backing: std.mem.Allocator, directory: *SourceDirectory, path: []const u8, limit: usize) ReadError!ReadResult {
+    const io = directory.io;
+    const parent = directory.openParent(path) catch |err| return unreadable(err);
+    const filename = std.fs.path.basenamePosix(path);
+
     // Check before opening so explicit FIFOs/devices are never read as sources.
-    const before = dir.statFile(io, path, .{ .follow_symlinks = false }) catch |err| return unreadable(err);
+    const before = parent.statFile(io, filename, .{ .follow_symlinks = false }) catch |err| return unreadable(err);
     if (before.kind != .file) return .{ .omitted = .not_regular_file };
     if (before.size > limit) return .{ .omitted = .too_large };
 
-    const file = dir.openFile(io, path, .{
+    const file = parent.openFile(io, filename, .{
         .follow_symlinks = false,
         .resolve_beneath = true,
     }) catch |err| return unreadable(err);
