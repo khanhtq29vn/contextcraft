@@ -1,4 +1,5 @@
 const std = @import("std");
+const memory = @import("../memory.zig");
 const tiers = @import("tiers.zig");
 
 /// Owns serialized output and scores. IDs in selection refer to the input analysis,
@@ -18,7 +19,7 @@ listing_count: usize,
 findings: []const @import("../secrets/Finding.zig"),
 
 pub fn deinit(self: *Artifact) void {
-    self.arena.child_allocator.free(self.content);
-    self.arena.deinit();
+    memory.free(self.arena.child_allocator, self.content);
+    memory.deinitArena(&self.arena);
     self.* = undefined;
 }

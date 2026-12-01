@@ -1,6 +1,7 @@
 //! Immutable results own their arenas. Native parsing and temporary storage are separate.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const Diagnostic = @import("../Diagnostic.zig");
 const Graph = @import("../graph/Graph.zig");
 const Index = @import("../repo/Index.zig");
@@ -54,7 +55,7 @@ pub fn initOptions(backing: std.mem.Allocator, inputs: []const Input, options: O
 pub fn initWithParser(backing: std.mem.Allocator, inputs: []const Input, options: Options, parser: *Parser) Error!Analysis {
     if (options.diagnostic) |output| output.* = null;
     var arena = std.heap.ArenaAllocator.init(backing);
-    errdefer arena.deinit();
+    errdefer memory.deinitArena(&arena);
     const sources = try ownInputs(arena.allocator(), inputs, true, options.diagnostic);
 
     return finish(&arena, sources, options, parser, null);
@@ -63,7 +64,7 @@ pub fn initWithParser(backing: std.mem.Allocator, inputs: []const Input, options
 pub fn initWithPool(backing: std.mem.Allocator, inputs: []const Input, options: Options, parser: *Parser, pool: *Pool) Error!Analysis {
     if (options.diagnostic) |output| output.* = null;
     var arena = std.heap.ArenaAllocator.init(backing);
-    errdefer arena.deinit();
+    errdefer memory.deinitArena(&arena);
     const sources = try ownInputs(arena.allocator(), inputs, true, options.diagnostic);
 
     return finish(&arena, sources, options, parser, pool);
@@ -103,7 +104,7 @@ fn finish(arena: *std.heap.ArenaAllocator, sources: []File, options: Options, pa
     const storage = arena.allocator();
     const index = try Index.init(storage, sources);
     var scratch_arena = std.heap.ArenaAllocator.init(arena.child_allocator);
-    defer scratch_arena.deinit();
+    defer memory.deinitArena(&scratch_arena);
     const scratch = scratch_arena.allocator();
 
     if (options.workers > @import("../worker.zig").max_count) return error.InvalidWorkerCount;
@@ -111,14 +112,14 @@ fn finish(arena: *std.heap.ArenaAllocator, sources: []File, options: Options, pa
     var serial_pool: Pool = .{};
     // An explicitly supplied parser remains a serial convenience entrypoint.
     const retained = try (pool orelse &serial_pool).analyze(parser, arena.child_allocator, storage, sources, if (pool == null) .{ .workers = 1, .diagnostic = options.diagnostic } else options);
-    errdefer for (retained) |*owner| owner.deinit();
+    errdefer for (retained) |*owner| memory.deinitArena(owner);
 
     const projects = try discovery.discover(storage, scratch, sources, &index, options.diagnostic);
-    _ = scratch_arena.reset(.free_all);
+    _ = memory.resetArena(&scratch_arena, .free_all);
     var basic_arena = std.heap.ArenaAllocator.init(arena.child_allocator);
-    defer basic_arena.deinit();
+    defer memory.deinitArena(&basic_arena);
     const basic = try paths.resolve(basic_arena.allocator(), scratch, sources, &index);
-    _ = scratch_arena.reset(.free_all);
+    _ = memory.resetArena(&scratch_arena, .free_all);
     const resolved = try resolver.resolve(storage, scratch, sources, &index, projects, basic, options);
     const graph = try Graph.init(storage, sources.len, resolved.edges);
 
@@ -128,8 +129,8 @@ fn finish(arena: *std.heap.ArenaAllocator, sources: []File, options: Options, pa
 }
 
 pub fn deinit(self: *Analysis) void {
-    for (self.syntax_arenas) |*owner| owner.deinit();
-    for (self.source_buffers) |buffer| self.arena.child_allocator.free(buffer);
-    self.arena.deinit();
+    for (self.syntax_arenas) |*owner| memory.deinitArena(owner);
+    for (self.source_buffers) |buffer| memory.free(self.arena.child_allocator, buffer);
+    memory.deinitArena(&self.arena);
     self.* = undefined;
 }

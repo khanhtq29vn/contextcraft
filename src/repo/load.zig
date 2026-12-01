@@ -1,6 +1,7 @@
 //! Bounded source readers preserve input order and own no storage after joining.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const threading = @import("../worker.zig");
 const File = @import("File.zig");
 const Snapshot = @import("Snapshot.zig");
@@ -11,7 +12,7 @@ const ReadError = error{ Canceled, OutOfMemory };
 pub fn files(backing: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, filenames: []const []const u8, limit: usize, requested: usize) !Snapshot {
     const count = try threading.countFiles(requested, filenames.len);
     var arena = std.heap.ArenaAllocator.init(backing);
-    errdefer arena.deinit();
+    errdefer memory.deinitArena(&arena);
     const storage = arena.allocator();
     const inputs = try storage.alloc(File.Input, filenames.len);
 
@@ -21,7 +22,7 @@ pub fn files(backing: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, filenames:
 
     // Workers fill distinct source slots. The caller frees every completed read
     // on failure, including reads that finished after another worker failed.
-    errdefer for (inputs) |input| if (input.source) |source| backing.free(source);
+    errdefer for (inputs) |input| if (input.source) |source| memory.free(backing, source);
     const reasons = try backing.alloc(?@FieldType(Omission, "reason"), inputs.len);
     defer backing.free(reasons);
     @memset(reasons, null);
@@ -179,11 +180,13 @@ fn readSource(backing: std.mem.Allocator, directory: *SourceDirectory, path: []c
     if (opened.kind != .file) return .{ .omitted = .not_regular_file };
     if (opened.size > limit) return .{ .omitted = .too_large };
 
+    var wiping: memory.WipingAllocator = .{ .child = backing };
+    const secure = wiping.allocator();
     var reader = file.reader(io, &.{});
-    // Allocate from the observed size, leaving one byte for an EOF probe. A
-    // growing reader buffer can otherwise retain excess capacity for every file.
-    var buffer = try std.ArrayList(u8).initCapacity(backing, @intCast(opened.size + 1));
-    defer buffer.deinit(backing);
+    // Match stable files exactly so toOwnedSlice does not copy every source to
+    // shrink it. Probe EOF separately, growing only when a file changed size.
+    var buffer = try std.ArrayList(u8).initCapacity(secure, @intCast(opened.size));
+    defer buffer.deinit(secure);
     const read = reader.interface.readSliceShort(buffer.allocatedSlice()) catch
         return unreadable(reader.err orelse error.ReadFailed);
     buffer.items.len = read;
@@ -191,16 +194,24 @@ fn readSource(backing: std.mem.Allocator, directory: *SourceDirectory, path: []c
 
     // Files may grow after stat. Keep reading with the same hard byte limit.
     if (read == buffer.capacity) {
-        reader.interface.appendRemaining(backing, &buffer, .limited(limit - read + 1)) catch |err| switch (err) {
-            error.OutOfMemory => return error.OutOfMemory,
-            error.StreamTooLong => return .{ .omitted = .too_large },
-            error.ReadFailed => return unreadable(reader.err orelse error.ReadFailed),
-        };
+        var probe: [1]u8 = undefined;
+        defer memory.wipe(&probe);
+        const extra = reader.interface.readSliceShort(&probe) catch
+            return unreadable(reader.err orelse error.ReadFailed);
+        if (extra != 0) {
+            if (read >= limit) return .{ .omitted = .too_large };
+            try buffer.append(secure, probe[0]);
+            reader.interface.appendRemaining(secure, &buffer, .limited(limit - buffer.items.len + 1)) catch |err| switch (err) {
+                error.OutOfMemory => return error.OutOfMemory,
+                error.StreamTooLong => return .{ .omitted = .too_large },
+                error.ReadFailed => return unreadable(reader.err orelse error.ReadFailed),
+            };
+        }
     }
 
-    const bytes = try buffer.toOwnedSlice(backing);
+    const bytes = try buffer.toOwnedSlice(secure);
 
-    errdefer backing.free(bytes);
+    errdefer memory.free(backing, bytes);
 
     // Recheck after reading: a file may grow after either size observation.
     const reason: ?@FieldType(Omission, "reason") = reason: {
@@ -213,7 +224,7 @@ fn readSource(backing: std.mem.Allocator, directory: *SourceDirectory, path: []c
     };
 
     if (reason) |omitted| {
-        backing.free(bytes);
+        memory.free(backing, bytes);
 
         return .{ .omitted = omitted };
     }

@@ -45,14 +45,14 @@ id = "ruff-check"
 name = "Ruff lint"
 entry = "uv run --locked --no-sync ruff check"
 language = "system"
-files = '^(python/|\.github/|docs/).*\.pyi?$'
+files = '^(python/|\.github/|docs/|tests/tools/).*\.pyi?$'
 
 [[repos.hooks]]
 id = "ruff-format"
 name = "Ruff formatting"
 entry = "uv run --locked --no-sync ruff format --check"
 language = "system"
-files = '^(python/|\.github/|docs/).*\.pyi?$'
+files = '^(python/|\.github/|docs/|tests/tools/).*\.pyi?$'
 
 [[repos.hooks]]
 id = "pyrefly-check"

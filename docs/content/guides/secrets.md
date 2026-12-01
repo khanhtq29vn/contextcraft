@@ -50,9 +50,13 @@ Protection runs before ranking, rendering, and exact budgeting of the generated
 view. Known patterns in paths are protected too, and outline ranges are remapped
 to avoid exposing part of a matched secret through an excerpt.
 
-Raw analysis retains original source, and lower-level rendering APIs operate on
-their supplied data. Redaction does not modify repository files or erase process
-memory. Findings contain locations and rule IDs rather than matched values.
+Raw analysis retains original source until it is closed. Owned native source,
+rendering, and metadata buffers are wiped before release, and scratch arena
+payloads are wiped before reuse. Close analyses, artifacts, and engines promptly.
+This does not erase caller-owned Python objects, repository files, or opaque
+Tree-sitter and tokenizer allocations. Lower-level rendering APIs operate on
+their supplied data. Findings contain locations and rule IDs rather than matched
+values.
 
 Review artifacts before sharing them. Report suspected bypasses privately through
 the [security policy](https://github.com/khanhtq29vn/contextcraft/blob/main/SECURITY.md).

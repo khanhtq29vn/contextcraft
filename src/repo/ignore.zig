@@ -10,6 +10,23 @@ const common =
     \\.jj/
     \\.cache/
     \\.DS_Store
+    \\**/__MACOSX/
+    \\**/.AppleDouble/
+    \\**/Thumbs.db
+    \\**/ehthumbs.db
+    \\**/[Dd]esktop.ini
+    \\**/.agent/
+    \\**/.agents/
+    \\**/.claude/
+    \\**/.codex/
+    \\**/.continue/
+    \\**/.cursor/
+    \\**/.gemini/
+    \\**/.windsurf/
+    \\**/.aider.chat.history.md
+    \\**/.aider.input.history
+    \\**/.aider.llm.history
+    \\**/.aider.tags.cache.v*/
 ;
 
 pub const defaults = common ++ "\n" ++ languages.patterns;

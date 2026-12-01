@@ -2,6 +2,7 @@
 //! Engine operations are serialized and all connection tasks are joined on exit.
 
 const std = @import("std");
+const memory = @import("contextcraft").memory;
 const builtin = @import("builtin");
 const cc = @import("contextcraft");
 const api = @import("api.zig");
@@ -24,7 +25,7 @@ pub fn run(io: std.Io, engine: *cc.Engine, analysis: *const cc.Analysis, artifac
     var listener = try address.listen(io, .{});
     defer listener.deinit(io);
     var arena = std.heap.ArenaAllocator.init(std.heap.c_allocator);
-    defer arena.deinit();
+    defer memory.deinitArena(&arena);
     const storage = arena.allocator();
     const authority = try std.fmt.allocPrint(storage, "127.0.0.1:{d}", .{listener.socket.address.getPort()});
     const origin = try std.fmt.allocPrint(storage, "http://{s}", .{authority});
@@ -133,7 +134,7 @@ fn serveConnection(self: *Server, stream: std.Io.net.Stream) !void {
         return respond(&request, .unauthorized, "Invalid session token", "text/plain; charset=utf-8");
 
     var arena = std.heap.ArenaAllocator.init(std.heap.c_allocator);
-    defer arena.deinit();
+    defer memory.deinitArena(&arena);
     const storage = arena.allocator();
 
     if (request.head.method == .GET and std.mem.eql(u8, request.head.target, "/api/state")) {

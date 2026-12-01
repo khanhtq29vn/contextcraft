@@ -1,4 +1,5 @@
 const std = @import("std");
+const memory = @import("contextcraft").memory;
 const contextcraft = @import("contextcraft");
 const Args = @import("Args.zig");
 const configuration = @import("config.zig");
@@ -7,7 +8,7 @@ const Inputs = @import("Inputs.zig");
 
 pub fn run(init: std.process.Init) !u8 {
     var arena = std.heap.ArenaAllocator.init(init.gpa);
-    defer arena.deinit();
+    defer memory.deinitArena(&arena);
     const allocator = arena.allocator();
     const argv = try init.minimal.args.toSlice(allocator);
     var diagnostic: Diagnostic = .{};

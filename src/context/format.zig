@@ -1,13 +1,15 @@
 //! Serialization owns framing and escaping. Selection owns fidelity decisions.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const File = @import("../repo/File.zig");
 const tiers = @import("tiers.zig");
 const Format = @import("../Config.zig").Format;
 const xml = @import("xml.zig");
 
 pub fn render(allocator: std.mem.Allocator, sources: []const File, content: []const tiers.FileTiers, selection: []const tiers.Level, listing_count: usize, format: Format) ![]u8 {
-    var output: std.Io.Writer.Allocating = .init(allocator);
+    var wiping: memory.WipingAllocator = .{ .child = allocator };
+    var output: std.Io.Writer.Allocating = .init(wiping.allocator());
     defer output.deinit();
     const written = switch (format) {
         inline else => |selected_format| writeArtifact(&output.writer, sources, content, selection, listing_count, selected_format),
@@ -23,7 +25,8 @@ pub fn render(allocator: std.mem.Allocator, sources: []const File, content: []co
 /// Exact framed block costs are hints for allocation. Whole-artifact counts are
 /// authoritative because BPE token counts are not additive across boundaries.
 pub fn block(allocator: std.mem.Allocator, file: File, content: []const u8, level: tiers.Level, format: Format) ![]u8 {
-    var output: std.Io.Writer.Allocating = .init(allocator);
+    var wiping: memory.WipingAllocator = .{ .child = allocator };
+    var output: std.Io.Writer.Allocating = .init(wiping.allocator());
     defer output.deinit();
     const written = switch (format) {
         inline else => |selected_format| writeBlock(&output.writer, file, content, level, selected_format),

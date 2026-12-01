@@ -1,4 +1,5 @@
 const std = @import("std");
+const memory = @import("../memory.zig");
 const File = @import("File.zig");
 
 pub const Omission = struct {
@@ -26,7 +27,7 @@ inputs: []const File.Input,
 omissions: []const Omission,
 
 pub fn deinit(self: *Snapshot) void {
-    for (self.source_buffers) |buffer| self.arena.child_allocator.free(buffer);
-    self.arena.deinit();
+    for (self.source_buffers) |buffer| memory.free(self.arena.child_allocator, buffer);
+    memory.deinitArena(&self.arena);
     self.* = undefined;
 }

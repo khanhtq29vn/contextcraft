@@ -2,6 +2,7 @@
 //! rendering starts, and retained capacity is bounded for long-lived engines.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const Scratch = @This();
 
 pub const retained_limit = 4 * 1024 * 1024;
@@ -19,8 +20,8 @@ pub fn init(backing: std.mem.Allocator, limit: usize) Scratch {
 }
 
 pub fn deinit(self: *Scratch) void {
-    self.ranking.deinit();
-    self.operation.deinit();
+    memory.deinitArena(&self.ranking);
+    memory.deinitArena(&self.operation);
     self.* = undefined;
 }
 
@@ -36,5 +37,5 @@ pub fn reset(self: *Scratch) void {
 fn resetArena(arena: *std.heap.ArenaAllocator, limit: usize) void {
     // A failed shrink can leave the old chunk in Zig 0.17.1. Enforce the cap
     // even when the backing allocator cannot resize or allocate a replacement.
-    if (!arena.reset(.{ .retain_with_limit = limit })) _ = arena.reset(.free_all);
+    if (!memory.resetArena(arena, .{ .retain_with_limit = limit })) _ = arena.reset(.free_all);
 }

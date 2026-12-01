@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: mlugg/setup-zig@v2
         with:
+          version: 0.17.1
           cache-key: ci-yaml-git
           # setup-zig clears the entire cache above this limit. Build variants exceed 4 GiB.
           cache-size-limit: 8192
@@ -70,6 +71,8 @@ jobs:
         run: zig build test
       - name: Run Zig tests (ReleaseSafe)
         run: zig build test -Doptimize=ReleaseSafe
+      - name: Run C ABI boundaries and seeded fuzz checks
+        run: zig build abi-test -Doptimize=ReleaseSafe
       - name: Build release CLI
         run: zig build cli -Doptimize=ReleaseFast -Dcpu=baseline
       - name: Run Python and CLI integration tests

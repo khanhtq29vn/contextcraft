@@ -53,6 +53,7 @@ jobs:
           ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: mlugg/setup-zig@v2
         with:
+          version: 0.17.1
           cache-key: release-${{ matrix.target }}-yaml-git
           cache-size-limit: 8192
       - uses: actions/setup-python@v6

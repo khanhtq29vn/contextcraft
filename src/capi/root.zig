@@ -2,6 +2,7 @@
 //! Callers serialize mutation, access, and destruction of each handle.
 
 const std = @import("std");
+const memory = @import("contextcraft").memory;
 const cc = @import("contextcraft");
 const Engine = @import("Engine.zig");
 const errors = @import("errors.zig");
@@ -66,7 +67,10 @@ pub export fn cc_engine_analyze_path(engine: ?*Engine, root_bytes: Bytes, config
     const root = root_bytes.slice() catch |err| return errors.fail(failure, err, null);
     if (root.len == 0 or std.mem.indexOfScalar(u8, root, 0) != null) return errors.fail(failure, error.InvalidPath, null);
     const config = configFrom(config_bytes) catch |err| return errors.fail(failure, err, null);
-    defer config.deinit();
+    defer {
+        memory.wipeArena(config.arena);
+        config.deinit();
+    }
     const io = self.io_backend.io();
 
     var snapshot = cc.repo.scan.directory(allocator, io, root, config.value.scanOptions()) catch |err| return errors.fail(failure, err, null);
@@ -84,10 +88,13 @@ pub export fn cc_engine_analyze_files(engine: ?*Engine, root_bytes: Bytes, paths
     const root = root_bytes.slice() catch |err| return errors.fail(failure, err, null);
     if (root.len == 0 or std.mem.indexOfScalar(u8, root, 0) != null) return errors.fail(failure, error.InvalidPath, null);
     const config = configFrom(config_bytes) catch |err| return errors.fail(failure, err, null);
-    defer config.deinit();
+    defer {
+        memory.wipeArena(config.arena);
+        config.deinit();
+    }
 
     var temporary = std.heap.ArenaAllocator.init(allocator);
-    defer temporary.deinit();
+    defer memory.deinitArena(&temporary);
     const scratch = temporary.allocator();
     const names = scratch.alloc([]const u8, count) catch |err| return errors.fail(failure, err, null);
     var seen: std.StringHashMapUnmanaged(void) = .empty;
@@ -141,12 +148,15 @@ pub export fn cc_engine_analyze_inputs(engine: ?*Engine, inputs: ?[*]const Input
     const self = engine orelse return errors.fail(failure, error.InvalidArgument, null);
     if (count > 0 and inputs == null) return errors.fail(failure, error.InvalidArgument, null);
     const config = configFrom(config_bytes) catch |err| return errors.fail(failure, err, null);
-    defer config.deinit();
+    defer {
+        memory.wipeArena(config.arena);
+        config.deinit();
+    }
     const root = root_bytes.slice() catch |err| return errors.fail(failure, err, null);
     if (std.mem.indexOfScalar(u8, root, 0) != null) return errors.fail(failure, error.InvalidPath, null);
 
     var arena = std.heap.ArenaAllocator.init(allocator);
-    defer arena.deinit();
+    defer memory.deinitArena(&arena);
     const converted = arena.allocator().alloc(cc.repo.Input, count) catch |err| return errors.fail(failure, err, null);
 
     if (inputs) |values| for (values[0..count], converted) |input, *target| {
@@ -198,7 +208,10 @@ pub export fn cc_engine_generate(engine: ?*Engine, analysis: ?*const cc.Analysis
     const self = engine orelse return errors.fail(failure, error.InvalidArgument, null);
     const value = analysis orelse return errors.fail(failure, error.InvalidArgument, null);
     const config = configFrom(config_bytes) catch |err| return errors.fail(failure, err, null);
-    defer config.deinit();
+    defer {
+        memory.wipeArena(config.arena);
+        config.deinit();
+    }
     const artifact = allocator.create(cc.Artifact) catch |err| return errors.fail(failure, err, null);
     artifact.* = self.value.generate(value, config.value) catch |err| {
         allocator.destroy(artifact);
@@ -238,7 +251,7 @@ pub export fn cc_artifact_metadata(artifact: ?*const cc.Artifact, output: ?*Byte
 /// Releases owned metadata buffers only, then clears the caller's buffer.
 pub export fn cc_buffer_free(buffer: ?*Bytes) void {
     if (buffer) |value| {
-        if (value.data) |data| allocator.free(data[0..value.len]);
+        if (value.data) |data| memory.free(allocator, data[0..value.len]);
         value.* = .{};
     }
 }

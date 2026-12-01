@@ -1,6 +1,7 @@
 //! JSON configuration is explicit and strict: unknown keys are errors.
 
 const std = @import("std");
+const memory = @import("memory.zig");
 
 pub const Format = enum { markdown, xml, json };
 const Config = @This();
@@ -35,9 +36,14 @@ pub fn scanOptions(self: Config) @import("repo/scan.zig").Options {
 
 /// The returned Parsed owns all strings and must outlive use of its Config.
 pub fn parse(allocator: std.mem.Allocator, source: []const u8) !std.json.Parsed(Config) {
-    const parsed = try std.json.parseFromSlice(Config, allocator, source, .{ .allocate = .alloc_always });
-    errdefer parsed.deinit();
-    try parsed.value.validate();
+    const arena = try allocator.create(std.heap.ArenaAllocator);
+    arena.* = .init(allocator);
+    errdefer {
+        memory.deinitArena(arena);
+        allocator.destroy(arena);
+    }
+    const value = try std.json.parseFromSliceLeaky(Config, arena.allocator(), source, .{ .allocate = .alloc_always });
+    try value.validate();
 
-    return parsed;
+    return .{ .arena = arena, .value = value };
 }

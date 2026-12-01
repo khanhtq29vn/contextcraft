@@ -9,6 +9,11 @@ Directory discovery respects `.gitignore`, `.ignore`, and common and
 language-specific exclusions for dependencies, caches, lockfiles, and build
 output. Hidden files are included by default, while symlinks are skipped.
 
+Common defaults also exclude agent directories (`.agent`, `.agents`, `.claude`,
+`.codex`, `.continue`, `.cursor`, `.gemini`, and `.windsurf`), Aider history and
+tag caches, and OS metadata. These rules apply at any depth. Use
+`--no-default-excludes` or explicit file inputs to include them.
+
 ## Choose a directory or explicit files
 
 With no paths, ContextCraft scans the current directory. Supply one directory to

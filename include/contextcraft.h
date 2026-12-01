@@ -10,7 +10,12 @@ extern "C" {
 
 /* ABI v1. UTF-8 strings use explicit byte lengths and may contain embedded NULs
    except for paths. Handles and returned buffers are released by this library.
-   Callers must serialize access and destruction of each handle. */
+   Callers must serialize access and destruction of each handle.
+   Every non-NULL input pointer must cover its declared length or array count.
+   Inputs are borrowed for the call. NULL is valid only with zero length/count,
+   except optional error pointers and free(NULL). Freed handles must not be reused.
+   Owned native source/output payloads are wiped before release or scratch reuse.
+   This does not erase caller memory or opaque third-party allocations. */
 typedef struct cc_engine cc_engine;
 typedef struct cc_analysis cc_analysis;
 typedef struct cc_artifact cc_artifact;

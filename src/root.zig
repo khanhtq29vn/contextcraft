@@ -19,5 +19,6 @@ pub const tokenizer = @import("quicktok");
 
 pub const Tokenizer = tokenizer.Tokenizer;
 pub const errors = @import("errors.zig");
+pub const memory = @import("memory.zig");
 
 pub const Error = errors.Error;

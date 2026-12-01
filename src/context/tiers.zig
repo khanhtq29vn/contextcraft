@@ -1,6 +1,7 @@
 //! Fidelity content is independent of ranking and serialization.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const File = @import("../repo/File.zig");
 const renderInto = @import("../analysis/Outline.zig").renderInto;
 
@@ -35,8 +36,10 @@ pub const FileTiers = struct { content: [4]?[]const u8 = .{ "", null, null, null
 /// Only tiers at or below maximum are rendered.
 pub fn build(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources: []const File, maximum: Level) ![]FileTiers {
     const result = try storage.alloc(FileTiers, sources.len);
+    var wiping: memory.WipingAllocator = .{ .child = scratch };
+    const secure = wiping.allocator();
     var rendered: std.ArrayList(u8) = .empty;
-    defer rendered.deinit(scratch);
+    defer rendered.deinit(secure);
 
     for (sources, result) |file, *tiers| {
         tiers.* = .{};
@@ -46,7 +49,7 @@ pub fn build(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources: []
 
         for ([_]@import("../analysis/Outline.zig").Tier{ .signatures, .skeleton }, 1..) |tier, i| {
             if (i > @backingInt(maximum)) break;
-            try renderInto(scratch, &rendered, source, file.outline, tier);
+            try renderInto(secure, &rendered, source, file.outline, tier);
             if (rendered.items.len > 0) tiers.content[i] = try storage.dupe(u8, rendered.items);
         }
     }

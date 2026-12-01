@@ -1,6 +1,7 @@
 //! The orchestration layer owns results. Individual stages remain usable alone.
 
 const std = @import("std");
+const memory = @import("memory.zig");
 const Analysis = @import("analysis/Analysis.zig");
 const secrets = @import("secrets.zig");
 const Config = @import("Config.zig");
@@ -44,7 +45,7 @@ pub fn generateProtected(backing: std.mem.Allocator, analysis: *const Analysis, 
 pub fn generateWithScratch(backing: std.mem.Allocator, analysis: *const Analysis, config: Config, tokenizer: *Tokenizer, detector: ?*secrets.Detector, temporary: *Scratch) !Artifact {
     try config.validate();
     var arena = std.heap.ArenaAllocator.init(backing);
-    errdefer arena.deinit();
+    errdefer memory.deinitArena(&arena);
     const storage = arena.allocator();
     const scratch = temporary.operation.allocator();
 
@@ -67,7 +68,7 @@ pub fn generateWithScratch(backing: std.mem.Allocator, analysis: *const Analysis
     const content = try tiers.build(scratch, backing, sources, config.max_tier);
     const selected = try budget.allocate(scratch, backing, sources, content, scores, tokenizer, config);
 
-    errdefer backing.free(selected.content);
+    errdefer memory.free(backing, selected.content);
 
     const owned_selection = try storage.dupe(tiers.Level, selected.selection);
     const owned_scores = try storage.dupe(f64, scores);

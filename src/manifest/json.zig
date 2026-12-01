@@ -2,6 +2,7 @@
 //! Parsed.deinit() releases everything. Callers must copy retained model strings.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 
 const Value = std.json.Value;
 
@@ -9,7 +10,7 @@ pub fn parse(backing: std.mem.Allocator, source: []const u8) error{ OutOfMemory,
     const arena = try backing.create(std.heap.ArenaAllocator);
     arena.* = .init(backing);
     errdefer {
-        arena.deinit();
+        memory.deinitArena(arena);
         backing.destroy(arena);
     }
 

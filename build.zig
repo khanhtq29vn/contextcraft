@@ -98,6 +98,15 @@ pub fn build(b: *std.Build) void {
     native_step.dependOn(&install_shared.step);
     native_step.dependOn(&install_header.step);
 
+    const abi_test = b.addExecutable(.{
+        .name = "contextcraft-abi-test",
+        .root_module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true, .sanitize_c = .full }),
+    });
+    abi_test.root_module.addIncludePath(b.path("include"));
+    abi_test.root_module.addCSourceFile(.{ .file = b.path("tests/abi.c"), .flags = &.{ "-std=c11", "-Wall", "-Wextra", "-Werror" } });
+    abi_test.root_module.linkLibrary(shared);
+    b.step("abi-test", "Run C ABI boundary checks and seeded malformed-input mutations").dependOn(&b.addRunArtifact(abi_test).step);
+
     const run_cmd = b.addRunArtifact(exe);
     run_cmd.step.dependOn(b.getInstallStep());
     run_cmd.addPassthruArgs();

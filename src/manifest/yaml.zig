@@ -2,6 +2,7 @@
 //! Parser trees and diagnostics stay inside parse(). Decoded names use result storage.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const yaml = @import("yaml");
 const Tree = yaml.Tree;
 const Value = std.json.Value;
@@ -11,7 +12,7 @@ const Error = error{ OutOfMemory, InvalidManifest };
 pub fn parse(storage: std.mem.Allocator, source: []const u8) Error!Value {
     if (source.len > std.math.maxInt(u32) or !std.unicode.utf8ValidateSlice(source)) return error.InvalidManifest;
     var arena = std.heap.ArenaAllocator.init(storage);
-    defer arena.deinit();
+    defer memory.deinitArena(&arena);
     const scratch = arena.allocator();
     var parser = try yaml.Parser.init(scratch, source);
     defer parser.deinit(scratch);

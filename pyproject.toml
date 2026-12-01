@@ -28,7 +28,7 @@ dev = [
 [tool.ruff]
 target-version = "py310"
 line-length = 100
-include = ["python/**/*.py", "python/**/*.pyi", ".github/**/*.py", "docs/*.py"]
+include = ["python/**/*.py", "python/**/*.pyi", ".github/**/*.py", "docs/*.py", "tests/tools/*.py"]
 extend-exclude = ["zig-pkg", ".zig-cache", ".venv"]
 
 [tool.ruff.lint]

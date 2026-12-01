@@ -2,6 +2,7 @@
 //! scratch storage, and retained result arenas belong to individual workers.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const threading = @import("../worker.zig");
 const Parser = @import("Parser.zig");
 const File = @import("../repo/File.zig");
@@ -49,7 +50,7 @@ pub fn analyze(self: *Pool, primary: *Parser, backing: std.mem.Allocator, storag
 
     for (arenas) |*arena| arena.* = .init(gate.allocator());
     // Rebind after joining: no returned owner retains a pointer to the gate.
-    errdefer for (arenas) |*arena| arena.deinit();
+    errdefer for (arenas) |*arena| memory.deinitArena(arena);
     var shared: Shared = .{ .sources = sources };
     var workers: [threading.max_count]Worker = undefined;
 
@@ -81,7 +82,7 @@ pub fn analyze(self: *Pool, primary: *Parser, backing: std.mem.Allocator, storag
 
 fn serial(parser: *Parser, backing: std.mem.Allocator, storage: std.mem.Allocator, sources: []File, options: Options) ![]std.heap.ArenaAllocator {
     var scratch = std.heap.ArenaAllocator.init(backing);
-    defer scratch.deinit();
+    defer memory.deinitArena(&scratch);
 
     for (sources, 0..) |*file, id| {
         const source = file.source orelse continue;
@@ -95,7 +96,7 @@ fn serial(parser: *Parser, backing: std.mem.Allocator, storage: std.mem.Allocato
         file.outline = result.outline;
         file.references = result.references;
         file.definitions = result.definitions;
-        _ = scratch.reset(.retain_capacity);
+        _ = memory.resetArena(&scratch, .retain_capacity);
     }
 
     return &.{};
@@ -117,7 +118,7 @@ const Worker = struct {
 
     fn run(self: *Worker) void {
         var scratch = std.heap.ArenaAllocator.init(self.backing);
-        defer scratch.deinit();
+        defer memory.deinitArena(&scratch);
 
         while (!self.shared.cancelled.load(.acquire)) {
             const id = self.shared.next.fetchAdd(1, .monotonic);
@@ -135,7 +136,7 @@ const Worker = struct {
             file.outline = result.outline;
             file.references = result.references;
             file.definitions = result.definitions;
-            _ = scratch.reset(.retain_capacity);
+            _ = memory.resetArena(&scratch, .retain_capacity);
         }
     }
 };

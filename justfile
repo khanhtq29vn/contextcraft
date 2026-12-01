@@ -22,6 +22,9 @@ test: test-zig test-python
 test-zig:
     zig build test
 
+test-abi:
+    zig build abi-test -Doptimize=ReleaseSafe
+
 test-python:
     uv run --locked pytest
 

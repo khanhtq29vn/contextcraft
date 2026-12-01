@@ -219,3 +219,51 @@ def test_embedded_docker_examples_have_no_declared_build_context():
 
 def test_toml_values_do_not_create_guessed_imports():
     assert not graph([Input("config.toml", 'path = "dep.py"\n'), Input("dep.py", "pass\n")])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'description: "!include dep.yaml"\n',
+        "# entry: !include dep.yaml\ndescription: example\n",
+        'description: "dep.yaml"\n',
+    ],
+)
+def test_yaml_include_text_is_not_a_tag(source):
+    assert not graph([Input("configuration.yaml", source), Input("dep.yaml", "value: 1\n")])
+
+
+def test_yaml_include_tag_resolves_only_existing_local_files():
+    edges = graph(
+        [
+            Input(
+                "configuration.yaml", "entry: !include dep.yaml\nmissing: !include absent.yaml\n"
+            ),
+            Input("dep.yaml", "value: 1\n"),
+            Input("unrelated.yaml", "value: 2\n"),
+        ]
+    )
+    assert edges == {("configuration.yaml", "dep.yaml")}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        '{"description":"dep.json"}',
+        '{"description":"$ref: dep.json"}',
+        '{"$ref":"https://example.com/dep.json"}',
+        '{"$ref":"#/definitions/dep.json"}',
+    ],
+)
+def test_json_reference_text_and_nonlocal_references_do_not_create_edges(source):
+    assert not graph([Input("schema.json", source), Input("dep.json", "{}")])
+
+
+def test_missing_relative_python_import_does_not_guess_ancestor_packages():
+    assert not graph(
+        [
+            Input("script/scaffold/templates/action.py", "from . import DOMAIN\n"),
+            Input("script/__init__.py", ""),
+            Input("script/scaffold/__init__.py", ""),
+        ]
+    )

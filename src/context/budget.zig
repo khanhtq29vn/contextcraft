@@ -1,6 +1,7 @@
 //! Lazy cost refinement followed by exact whole-artifact enforcement.
 
 const std = @import("std");
+const memory = @import("../memory.zig");
 const File = @import("../repo/File.zig");
 const tiers = @import("tiers.zig");
 const format = @import("format.zig");
@@ -44,13 +45,13 @@ pub fn allocate(storage: std.mem.Allocator, backing: std.mem.Allocator, sources:
     if (estimate <= config.budget_tokens) {
         const full = try format.render(backing, sources, rendered, selection, sources.len, config.output_format);
         const full_tokens = tokenizer.count(full) catch |err| {
-            backing.free(full);
+            memory.free(backing, full);
 
             return err;
         };
 
         if (full_tokens <= config.budget_tokens) return .{ .content = full, .tokens = full_tokens, .selection = selection, .listing_count = sources.len };
-        backing.free(full);
+        memory.free(backing, full);
     }
 
     @memset(selection, .tree);
@@ -58,12 +59,12 @@ pub fn allocate(storage: std.mem.Allocator, backing: std.mem.Allocator, sources:
     var listing_count: usize = 0;
     const empty = try format.render(backing, sources, rendered, selection, 0, config.output_format);
     const framing = tokenizer.count(empty) catch |err| {
-        backing.free(empty);
+        memory.free(backing, empty);
 
         return err;
     };
 
-    backing.free(empty);
+    memory.free(backing, empty);
     if (framing > config.budget_tokens) return error.BudgetTooSmall;
     var low: usize = 0;
     var high = sources.len;
@@ -73,12 +74,12 @@ pub fn allocate(storage: std.mem.Allocator, backing: std.mem.Allocator, sources:
         const middle = low + (high - low) / 2;
         const candidate = try format.render(backing, sources, rendered, selection, middle, config.output_format);
         const count = tokenizer.count(candidate) catch |err| {
-            backing.free(candidate);
+            memory.free(backing, candidate);
 
             return err;
         };
 
-        backing.free(candidate);
+        memory.free(backing, candidate);
         const listing_limit = if (!has_source_tiers) config.budget_tokens else config.budget_tokens / 10;
         if (count <= config.budget_tokens and count -| framing <= listing_limit) {
             listing_count = middle;
@@ -118,7 +119,7 @@ pub fn allocate(storage: std.mem.Allocator, backing: std.mem.Allocator, sources:
             const i = @as(usize, @backingInt(level));
             if (!known[i]) {
                 const block = try format.block(backing, file, content.content[i].?, level, config.output_format);
-                defer backing.free(block);
+                defer memory.free(backing, block);
                 raw[i] = try tokenizer.count(block);
                 known[i] = true;
                 refined = true;
@@ -133,13 +134,13 @@ pub fn allocate(storage: std.mem.Allocator, backing: std.mem.Allocator, sources:
     while (true) {
         const output = try format.render(backing, sources, rendered, selection, listing_count, config.output_format);
         const count = tokenizer.count(output) catch |err| {
-            backing.free(output);
+            memory.free(backing, output);
 
             return err;
         };
 
         if (count <= config.budget_tokens) return .{ .content = output, .tokens = count, .selection = selection, .listing_count = listing_count };
-        backing.free(output);
+        memory.free(backing, output);
 
         var downgrade: ?struct { file: usize, to: Level, density: f64 } = null;
 
