@@ -1,26 +1,11 @@
-# build output
-dist/
-# generated types
-.astro/
+# Dependencies
+/node_modules/
 
-# dependencies
-node_modules/
+# Build output and generated routes
+/dist/
+/.waku/
+/src/pages.gen.ts
 
-# Local mirrors used by visual verification, not Astro source assets.
-/_astro/
-/fonts/
-/favicon.svg
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-
-# environment variables
-.env
-.env.production
-
-# macOS-specific files
-.DS_Store
+# Copied assets
+/public/logos/
+/public/licenses/

@@ -3,25 +3,39 @@
   "bootstrap-sha": "6ce1da31c39979e2e9a7330b74e231de6949e72a",
   "packages": {
     ".": {
-      "release-type": "simple",
+      "release-type": "python",
       "include-component-in-tag": false,
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": false,
+      "exclude-paths": ["old"],
       "extra-files": [
         {
-          "type": "toml",
-          "path": "Cargo.toml",
-          "jsonpath": "$.workspace.package.version"
+          "type": "generic",
+          "path": "build.zig.zon"
+        },
+        {
+          "type": "generic",
+          "path": "pkg/quicktok/build.zig.zon"
         },
         {
           "type": "toml",
-          "path": "Cargo.lock",
-          "jsonpath": "$.package[?(@.name.value=='contextcraft-ai')].version"
+          "path": "python/pyproject.toml",
+          "jsonpath": "$.project.version"
         },
         {
           "type": "toml",
-          "path": "Cargo.lock",
-          "jsonpath": "$.package[?(@.name.value=='contextcraft-ai-core')].version"
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='contextcraft-ai' || @.name.value=='contextcraft-workspace')].version"
+        },
+        {
+          "type": "json",
+          "path": "package.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "docs/package.json",
+          "jsonpath": "$.version"
         }
       ]
     }

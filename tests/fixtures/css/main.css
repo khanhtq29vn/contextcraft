@@ -1,0 +1,5 @@
+@import "./theme.css";
+
+.hello {
+  color: var(--greeting-color);
+}

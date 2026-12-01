@@ -2,13 +2,8 @@ name: Release Please
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
 
 concurrency:
   group: release-please-main
@@ -16,33 +11,45 @@ concurrency:
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - name: Create or update release PR and GitHub release
+      - uses: googleapis/release-please-action@v5
         id: release
-        uses: googleapis/release-please-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  publish:
+  publish-cli:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-cli.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+
+  publish-pypi:
     name: Trigger PyPI publishing
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       actions: write
       contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
     steps:
-      - name: Dispatch publishing workflow
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
+      - name: Dispatch tagged package build
         run: |
           gh workflow run publish-pypi.yml \
             --repo "$GITHUB_REPOSITORY" \

@@ -1,0 +1,185 @@
+.{
+    .name = .contextcraft,
+    .version = "0.4.0", // x-release-please-version
+    .fingerprint = 0x60157eaef589ea99, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .regex = .{
+            .url = "git+https://github.com/zig-utils/zig-regex#e0bd2799ec1d34fe003f52cd45f9dea78b66d181",
+            .hash = "zig_regex-0.5.2-omky0RFuKABU61NR8UHvVWeEtoUMgxNJxEqbi3ZBt-lp",
+        },
+        .tree_sitter = .{
+            .url = "https://github.com/tree-sitter/tree-sitter/archive/6b2178659900dc1cc9ad3368ad199c0f6653413c.tar.gz",
+            .hash = "tree_sitter-0.28.0-Tw2sR8tRDgDh2vqbmvk7UW4UOYOK2Plfsx6y1ybZV17r",
+        },
+        .quicktok = .{ .path = "pkg/quicktok" },
+        .zlob = .{
+            .url = "https://github.com/dmtrKovalenko/zlob/archive/8a45004972208716c1826de5969d3add282e6b1d.tar.gz",
+            .hash = "zlob-1.8.3-zzE2laV0DABFx81hB4hDbFHfcL6gmkZIakRilrzWGCDi",
+        },
+        .toml = .{
+            .url = "git+https://github.com/sam701/zig-toml?ref=zig-0.17#4a13e49ce7d19ac2df8b87962d9f23c0f5dd5bdd",
+            .hash = "toml-0.3.0-bV14BRmkAQDSILPPyXc31aAXPtJa1Uh8Frug3i6InAUc",
+        },
+        .yaml = .{
+            .url = "git+https://github.com/kubkon/zig-yaml#a25449d19e5c0b8326626e41988515b5d780df78",
+            .hash = "zig_yaml-0.3.0-C1161tLdAgCLYH9x26T05DBISJt8TmgJ4CUkriZ-ThST",
+        },
+        .grammar_bash = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-bash/tar.gz/a06c2e4415e9bc0346c6b86d401879ffb44058f7",
+            .hash = "N-V-__8AANjenwCy_cXlIbU8nqBzGxMlEHVokLZJYrmIXtoz",
+        },
+        .grammar_c = .{
+            .url = "https://static.crates.io/crates/tree-sitter-c/tree-sitter-c-0.24.2.crate",
+            .hash = "N-V-__8AAAojQQAC-fqBYa4Zcy5x51U3F-Fx-XC3k-VRIXrm",
+        },
+        .grammar_cmake = .{
+            .url = "https://static.crates.io/crates/tree-sitter-cmake/tree-sitter-cmake-0.7.6.crate",
+            .hash = "N-V-__8AAAOvCQDxBx5HdZbYl7uOaY2m1YLNwmcGxP3jU5aT",
+        },
+        .grammar_cpp = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-cpp/tar.gz/c009222808634c1014f82438d4883753516a2c24",
+            .hash = "N-V-__8AANaPmwEnMtkr9GTxTZwhdy23LoB0H39WX2-BCUjv",
+        },
+        .grammar_csharp = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-c-sharp/tar.gz/cac6d5fb595f5811a076336682d5d595ac1c9e85",
+            .hash = "N-V-__8AAGpz0wEahQ1XcAPswpnWM9etD4V5CeiVedJF7jBu",
+        },
+        .grammar_css = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-css/tar.gz/dda5cfc5722c429eaba1c910ca32c2c0c5bb1a3f",
+            .hash = "N-V-__8AAKwvEACP3YMpMDoRyyZPOdDN1n-zdTZRWTc3uufz",
+        },
+        .grammar_dockerfile = .{
+            .url = "https://codeload.github.com/wharflab/tree-sitter-containerfile/tar.gz/1df9124b22a72dde8683aab6f762ff4857acfeab",
+            .hash = "N-V-__8AAMSlDQAeQSKiGV2eyprFtA-NTGUpaT7tizDlLr-x",
+        },
+        .grammar_elixir = .{
+            .url = "https://codeload.github.com/elixir-lang/tree-sitter-elixir/tar.gz/e2d9e6e0e76b0c436fa48a0b8c32a031d0cbdf49",
+            .hash = "N-V-__8AANw_zAD-C4vTbwxYb4ByK7azMVTzHbu8gTrzfCn5",
+        },
+        .grammar_go = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-go/tar.gz/1547678a9da59885853f5f5cc8a99cc203fa2e2c",
+            .hash = "N-V-__8AAM9cIgDSWz10pu4QwvyegGvG1p3E3KBTILC3fqGh",
+        },
+        .grammar_graphql = .{
+            .url = "https://codeload.github.com/bkegley/tree-sitter-graphql/tar.gz/5e66e961eee421786bdda8495ed1db045e06b5fe",
+            .hash = "N-V-__8AAP-EBgA21dL3IAjEYMbw_ar3KNWb0dR4ppoAUe67",
+        },
+        .grammar_hcl = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-hcl/tar.gz/009def4ae38ec30e5b40beeae26efe93484ab286",
+            .hash = "N-V-__8AAED8TwDq6wD-fAcYd2CeJWMlMq_YpzfC4nbmnRQu",
+        },
+        .grammar_html = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-html/tar.gz/5a5ca8551a179998360b4a4ca2c0f366a35acc03",
+            .hash = "N-V-__8AAPuKAwBRzMNBLGMBD0yI2N2oPf3jdMYqt9sMYUCi",
+        },
+        .grammar_java = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-java/tar.gz/94703d5a6bed02b98e438d7cad1136c01a60ba2c",
+            .hash = "N-V-__8AABzeLgA7t_QWhWcrSnR4kOonfpr41QOXvsiuAyhW",
+        },
+        .grammar_javascript = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-javascript/tar.gz/44c892e0be055ac465d5eeddae6d3e194424e7de",
+            .hash = "N-V-__8AANlfOQB4iUiSxpYjpQ5R6BBgFscc5iYIWIu-9plN",
+        },
+        .grammar_json = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-json/tar.gz/ee35a6ebefcef0c5c416c0d1ccec7370cfca5a24",
+            .hash = "N-V-__8AACVXAgA_t-N8nrK20OmKiOtw3RhaBCAnXwQIiQ8g",
+        },
+        .grammar_just = .{
+            .url = "https://codeload.github.com/casey/tree-sitter-just/tar.gz/5685543a6e64f66335e25518c9ae8ffa1dae3d01",
+            .hash = "N-V-__8AAKnPCQAnS9QCo8I1LQhiEQCLRgyPfuQQ5L7RwgJJ",
+        },
+        .grammar_kotlin = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-kotlin/tar.gz/77dd60ea0a9003ce062c9728a513ffe1aaff8c82",
+            .hash = "N-V-__8AAOkuXAF39T8nOgPwc2s5LiGVp7CcMSLyDOm6yW3v",
+        },
+        .grammar_lua = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-lua/tar.gz/10fe0054734eec83049514ea2e718b2a56acd0c9",
+            .hash = "N-V-__8AAE5ZCQA-BW5BOioWVkGcPTjhC5x1Qv07BH3Xt3dR",
+        },
+        .grammar_make = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-make/tar.gz/5e9e8f8ff3387b0edcaa90f46ddf3629f4cfeb1d",
+            .hash = "N-V-__8AAD6dEwA9hwePYcn8FdDAJEeYqCBBlYI2Oey6O5g2",
+        },
+        .grammar_markdown = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-markdown/tar.gz/41ff24a6c775492c543b09228aeb98d1cd2b3a0f",
+            .hash = "N-V-__8AAP9XVABr5KsZTXvcDyJk7qu2PQc0r4e1uFczkpyy",
+        },
+        .grammar_php = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-php/tar.gz/58d5643086ae60e93a3746cca648363ee97c8761",
+            .hash = "N-V-__8AAH7d6wBvimlNBYbNW8JFBQaI9_HbRury3gtZoKcX",
+        },
+        .grammar_protobuf = .{
+            .url = "https://codeload.github.com/coder3101/tree-sitter-proto/tar.gz/6c878d18628ebbff3474479d2fdd6d8ba1954c3e",
+            .hash = "N-V-__8AACFsCQBsk6h_Q1O352TaeI6iW2x1G3xmS6L7-38B",
+        },
+        .grammar_python = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-python/tar.gz/293fdc02038ee2bf0e2e206711b69c90ac0d413f",
+            .hash = "N-V-__8AAK21PgAb_K86C9arl06radxCV934N2VALHkf1vDH",
+        },
+        .grammar_r = .{
+            .url = "https://codeload.github.com/r-lib/tree-sitter-r/tar.gz/f2289db204dda2bf7c7ea720de5c2a2c3eff2530",
+            .hash = "N-V-__8AAJMaRwA5b3tzGfQe8nWOpjznTvTIpjNaNKo6Xgo-",
+        },
+        .grammar_rst = .{
+            .url = "https://codeload.github.com/stsewd/tree-sitter-rst/tar.gz/ab09cab886a947c62a8c6fa94d3ad375f3f6a73d",
+            .hash = "N-V-__8AALbEEQCDixXoIaxcNibtUlySs3UaT3MnOa0jJQrg",
+        },
+        .grammar_ruby = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-ruby/tar.gz/71bd32fb7607035768799732addba884a37a6210",
+            .hash = "N-V-__8AAHzL8QCSADI8Bv-gpfmF6cDs9WpYgjauA6TKppTt",
+        },
+        .grammar_rust = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-rust/tar.gz/77a3747266f4d621d0757825e6b11edcbf991ca5",
+            .hash = "N-V-__8AAHJYbgAipcanYj2A6rnj9wtGzjGzANkrOsqiFAxm",
+        },
+        .grammar_scala = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-scala/tar.gz/851032fc97297bbe299dabe5bd826f778794d03c",
+            .hash = "N-V-__8AAF6ItgEAv2ZHllrXDBvOhT18NToEf9wDGo9rVRrC",
+        },
+        .grammar_scss = .{
+            .url = "https://codeload.github.com/meloncholera/tree-sitter-scss-modern/tar.gz/2ebc2998c28f2b3ed66a30c79b299791bbeff627",
+            .hash = "N-V-__8AAJCVHgC_2tIwC3j_B1UH5pYLsDZEOgKb9dEUMc_L",
+        },
+        .grammar_sql = .{
+            .url = "https://codeload.github.com/DerekStride/tree-sitter-sql/tar.gz/2d088525f3f986108d969dab526a0d7129281e24",
+            .hash = "N-V-__8AADJ73QIi8mD0nhfvKYsOzwWloCCr9srwM90_wqZ2",
+        },
+        .grammar_svelte = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-svelte/tar.gz/774a65aea563accc35f5d45fafa4d96ec5761f57",
+            .hash = "N-V-__8AAA0gBwAqXAwj7PuZ4sSuuJ2APNTEqW8rt5cfoHSA",
+        },
+        .grammar_swift = .{
+            .url = "https://codeload.github.com/alex-pinkus/tree-sitter-swift/tar.gz/82bb3a533e0801fd2bbaa11dc49676e10bf41948",
+            .hash = "N-V-__8AAH14NwT08iYBxIQwBx0pk5_0DlIXXqkTOHtgBGbh",
+        },
+        .grammar_toml = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-toml/tar.gz/64b56832c2cffe41758f28e05c756a3a98d16f41",
+            .hash = "N-V-__8AAKI7BABbJ5LWswYbVPhQVdmSYR9zKxmZ7ob_RSNI",
+        },
+        .grammar_typescript = .{
+            .url = "https://codeload.github.com/tree-sitter/tree-sitter-typescript/tar.gz/f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+            .hash = "N-V-__8AALhpIQFpocCrfuYTb_Vzvxj3QG0T-yqi9x1QNRNM",
+        },
+        .grammar_vue = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-vue/tar.gz/ce8011a414fdf8091f4e4071752efc376f4afb08",
+            .hash = "N-V-__8AAFwFBABlynAuAchSv1v6hK9WcwFll62pDdCI7OxS",
+        },
+        .grammar_yaml = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-yaml/tar.gz/7708026449bed86239b1cd5bce6e3c34dbca6415",
+            .hash = "N-V-__8AAKAZHQAzJI0VPpVIr_ghroKVLgcuo19vFT5dXs3H",
+        },
+        .grammar_zig = .{
+            .url = "https://codeload.github.com/tree-sitter-grammars/tree-sitter-zig/tar.gz/b670c8df85a1568f498aa5c8cae42f51a90473c0",
+            .hash = "N-V-__8AAN6NXgCZxLUnqe4620P_FqHrEY8PHTA1-VlOn4yX",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "tests",
+        "include",
+        "pkg",
+    },
+}

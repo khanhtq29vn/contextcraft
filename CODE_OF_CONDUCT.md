@@ -50,10 +50,13 @@ an individual is officially representing the community in public spaces.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainers via GitHub Discussions or by opening a
-confidential report with the repository owner (`@khanhtq29vn`). All complaints
-will be reviewed and investigated promptly and fairly.
+Report abusive, harassing, or otherwise unacceptable behavior privately using
+the contact details on the [repository owner's GitHub profile](https://github.com/khanhtq29vn).
+If no private contact is listed, open an issue requesting one without naming
+people or describing the incident publicly.
+
+Maintainers may remove content, restrict participation, or ban participants based
+on the severity and recurrence of violations.
 
 ## Attribution
 

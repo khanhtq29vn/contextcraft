@@ -1,0 +1,1 @@
+"""Small import-resolution fixture."""

@@ -1,0 +1,44 @@
+{
+  "budget": 560,
+  "tokens": 540,
+  "focus": "authentication",
+  "files": [
+    {
+      "path": "app/auth.py",
+      "score": 0.39342,
+      "tier": "FULL"
+    },
+    {
+      "path": "app/routes.py",
+      "score": 0.03468,
+      "tier": "SKEL"
+    },
+    {
+      "path": "app/session.py",
+      "score": 0.46786,
+      "tier": "FULL"
+    },
+    {
+      "path": "app/config.py",
+      "score": 0.03468,
+      "tier": "FULL"
+    },
+    {
+      "path": "tools/report.py",
+      "score": 0.03468,
+      "tier": "TREE"
+    },
+    {
+      "path": "tools/export.py",
+      "score": 0.03468,
+      "tier": "SIGS"
+    }
+  ],
+  "edges": [
+    ["app/auth.py", "app/session.py"],
+    ["app/routes.py", "app/auth.py"]
+  ],
+  "source": "\"\"\"Authenticate API requests and refresh sessions.\"\"\"\nfrom app.session import Session\n\nclass Authenticator:\n    \"\"\"Validate tokens and manage authentication sessions.\"\"\"\n    def authenticate(self, token: str) -> Session:\n        \"\"\"Verify a token before creating an authenticated session.\"\"\"\n        if not token or token.startswith(\"expired:\"):\n            raise ValueError(\"invalid token\")\n        return Session(user_id=token, authenticated=True)\n\n    def refresh(self, session: Session) -> Session:\n        \"\"\"Keep an authenticated session active.\"\"\"\n        if not session.authenticated:\n            raise ValueError(\"authentication required\")\n        return Session(user_id=session.user_id, authenticated=True)\n",
+  "outline": "class Authenticator:\n    def authenticate(self, token: str) -> Session\n    def refresh(self, session: Session) -> Session",
+  "artifact": "{\"files\":[\"app/auth.py\",\"app/routes.py\",\"app/session.py\",\"app/config.py\",\"tools/report.py\",\"tools/export.py\"],\"context\":[{\"path\":\"app/auth.py\",\"language\":\"python\",\"tier\":\"FULL\",\"content\":\"\\\"\\\"\\\"Authenticate API requests and refresh sessions.\\\"\\\"\\\"\\nfrom app.session import Session\\n\\nclass Authenticator:\\n    \\\"\\\"\\\"Validate tokens and manage authentication sessions.\\\"\\\"\\\"\\n    def authenticate(self, token: str) -> Session:\\n        \\\"\\\"\\\"Verify a token before creating an authenticated session.\\\"\\\"\\\"\\n        if not token or token.startswith(\\\"expired:\\\"):\\n            raise ValueError(\\\"invalid token\\\")\\n        return Session(user_id=token, authenticated=True)\\n\\n    def refresh(self, session: Session) -> Session:\\n        \\\"\\\"\\\"Keep an authenticated session active.\\\"\\\"\\\"\\n        if not session.authenticated:\\n            raise ValueError(\\\"authentication required\\\")\\n        return Session(user_id=session.user_id, authenticated=True)\\n\"},{\"path\":\"app/routes.py\",\"language\":\"python\",\"tier\":\"SKEL\",\"content\":\"\\\"\\\"\\\"HTTP entry points.\\\"\\\"\\\"\\nfrom app.auth import Authenticator\\n\\ndef route_profile(request)\\n    \\\"\\\"\\\"Handle the profile endpoint.\\\"\\\"\\\"\\ndef route_settings(request)\\n    \\\"\\\"\\\"Handle the settings endpoint.\\\"\\\"\\\"\\ndef route_preferences(request)\\n    \\\"\\\"\\\"Handle the preferences endpoint.\\\"\\\"\\\"\\ndef route_notifications(request)\\n    \\\"\\\"\\\"Handle the notifications endpoint.\\\"\\\"\\\"\\ndef route_activity(request)\\n    \\\"\\\"\\\"Handle the activity endpoint.\\\"\\\"\\\"\\ndef route_history(request)\\n    \\\"\\\"\\\"Handle the history endpoint.\\\"\\\"\\\"\"},{\"path\":\"app/session.py\",\"language\":\"python\",\"tier\":\"FULL\",\"content\":\"from dataclasses import dataclass\\n\\n@dataclass\\nclass Session:\\n    user_id: str\\n    authenticated: bool = False\\n\"},{\"path\":\"app/config.py\",\"language\":\"python\",\"tier\":\"FULL\",\"content\":\"\\\"\\\"\\\"Application settings.\\\"\\\"\\\"\\nfrom dataclasses import dataclass\\n\\n@dataclass\\nclass Config:\\n    host: str = \\\"127.0.0.1\\\"\\n    port: int = 8080\\n    timeout_seconds: int = 30\\n\"},{\"path\":\"tools/export.py\",\"language\":\"python\",\"tier\":\"SIGS\",\"content\":\"def export_0(rows)\\ndef export_1(rows)\\ndef export_2(rows)\\ndef export_3(rows)\\ndef export_4(rows)\\ndef export_5(rows)\\ndef export_6(rows)\\ndef export_7(rows)\\ndef export_8(rows)\"}]}\n"
+}

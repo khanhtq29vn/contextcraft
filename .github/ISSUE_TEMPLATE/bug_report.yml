@@ -1,38 +1,44 @@
-name: Bug Report
-description: Report a bug, AST parsing edge case, or token budget discrepancy
+name: Bug report
+description: Report a parsing, dependency, CLI, SDK, or token-budget issue
 title: "[Bug]: "
-labels: ["bug", "triage"]
+labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to report an issue in **ContextCraft**!
+        Use a minimal example with synthetic data. Report vulnerabilities privately through the [security policy](https://github.com/khanhtq29vn/contextcraft/blob/main/SECURITY.md).
 
   - type: input
     id: version
     attributes:
-      label: ContextCraft & Python Version
-      description: Output of `contextcraft --version` and `python --version`
-      placeholder: "contextcraft 0.1.0, Python 3.11.11 on macOS"
+      label: Version and installation
+      description: Include the ContextCraft version and whether you installed from GitHub Releases, PyPI, or source. For SDK issues, include the Python version.
+      placeholder: ContextCraft 0.4.0 from PyPI, Python 3.12
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and architecture
+      placeholder: macOS 15, ARM64
     validations:
       required: true
 
   - type: textarea
     id: reproduction
     attributes:
-      label: Minimal Reproduction Steps
-      description: Command or Python SDK snippet that triggers the issue
+      label: Reproduction
+      description: Include the command or SDK snippet, relevant settings, and a small input that reproduces the issue. Remove credentials and private source.
       placeholder: |
-        ```bash
-        uv run contextcraft . --budget 4k --focus "auth"
-        ```
+        contextcraft . --budget 4000 --focus authentication
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: Expected vs. Actual Behavior
-      description: What did you expect to happen, and what actually occurred?
+      label: Expected and actual behavior
+      description: Describe what you expected and what happened, including relevant error output.
     validations:
       required: true

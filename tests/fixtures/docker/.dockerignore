@@ -1,0 +1,3 @@
+src/*
+!src/keep.py
+assets/b.txt

@@ -4,116 +4,170 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to publish
+        description: Existing release tag to publish
         required: true
         type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: publish-pypi-${{ inputs.tag }}
+  cancel-in-progress: false
+
 jobs:
-  wheels:
-    name: Build wheel (${{ matrix.os }}, ${{ matrix.target }})
+  linux-wheels:
+    name: Wheel (manylinux, ${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
+    container: quay.io/pypa/manylinux_2_28_${{ matrix.arch }}:latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            target: x86_64
+          - os: ubuntu-24.04
+            arch: x86_64
           - os: ubuntu-24.04-arm
-            target: aarch64
-          - os: windows-11-arm
-            target: aarch64-pc-windows-msvc
-          - os: macos-latest
-            target: aarch64
-          - os: macos-latest
-            target: x86_64
-          - os: windows-latest
-            target: x86_64
+            arch: aarch64
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      WHEEL_PLATFORM: manylinux_2_28_${{ matrix.arch }}
     steps:
-      - name: Checkout release tag
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ inputs.tag }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: mlugg/setup-zig@v2
         with:
-          python-version: "3.12"
-          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
-
-      - name: Build ABI3 wheel for Python 3.10+
-        uses: PyO3/maturin-action@v1
-        with:
-          target: ${{ matrix.target }}
-          manylinux: auto
-          args: --manifest-path binding_python/Cargo.toml --release --locked --out dist
-
-      - name: Smoke-test ARM64 wheel
-        if: startsWith(matrix.target, 'aarch64')
-        shell: python {0}
+          version: 0.17.1
+          cache-key: python-manylinux-${{ matrix.arch }}-yaml-git
+          cache-size-limit: 8192
+      - name: Select Python
+        run: echo '/opt/python/cp312-cp312/bin' >> "$GITHUB_PATH"
+      - name: Validate release version
+        run: python .github/package_cli.py --tag "$RELEASE_TAG" --check
+      - name: Build and repair wheel
         run: |
-          from pathlib import Path
-          import subprocess
-          import sys
-
-          wheel, = Path("dist").glob("*.whl")
-          subprocess.run(
-              [sys.executable, "-m", "pip", "install", "--no-deps", str(wheel)],
-              check=True,
-          )
-          subprocess.run(
-              [sys.executable, "-c", "from contextcraft import TokenCounter; assert TokenCounter().count('hello') > 0"],
-              check=True,
-          )
-
-      - name: Upload wheel
-        uses: actions/upload-artifact@v7
+          python -m pip install build auditwheel
+          python -m build --wheel --outdir wheelhouse python
+          auditwheel repair --plat "$WHEEL_PLATFORM" --wheel-dir dist wheelhouse/*.whl
+      - name: Check installed wheel
+        run: |
+          for wheel in dist/*.whl; do
+            python -m pip install "${wheel}[cli]"
+          done
+          python -I .github/check_wheel.py
+          python -m contextcraft --version
+          python -m contextcraft --help
+      - uses: actions/upload-artifact@v7
         with:
-          name: python-wheel-${{ matrix.os }}-${{ matrix.target }}
+          name: python-wheel-manylinux-${{ matrix.arch }}
           path: dist/*.whl
           if-no-files-found: error
+          compression-level: 0
+          overwrite: true
 
-  sdist:
-    name: Build source distribution
-    runs-on: ubuntu-latest
+  native-wheels:
+    name: Wheel (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+            python: "3.12"
+          - os: macos-15
+            python: "3.12"
+          - os: windows-2025
+            python: "3.12"
+          - os: windows-11-arm
+            python: "3.13"
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      UV_PYTHON: ${{ matrix.python }}
     steps:
-      - name: Checkout release tag
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ inputs.tag }}
-
-      - name: Build source distribution
-        uses: PyO3/maturin-action@v1
+      - uses: mlugg/setup-zig@v2
         with:
-          command: sdist
-          args: --manifest-path binding_python/Cargo.toml --out dist
+          version: 0.17.1
+          cache-key: python-${{ matrix.os }}-yaml-git
+          cache-size-limit: 8192
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+      - name: Validate release version
+        shell: bash
+        run: python .github/package_cli.py --tag "$RELEASE_TAG" --check
+      - name: Build wheel
+        run: uv build --package contextcraft-ai --wheel --out-dir dist
+      - name: Check installed wheel
+        shell: bash
+        run: |
+          uv venv --python "$UV_PYTHON" wheel-check
+          for wheel in dist/*.whl; do
+            uv pip install --python wheel-check "${wheel}[cli]"
+          done
+          if [ "$RUNNER_OS" = Windows ]; then
+            WHEEL_PYTHON=wheel-check/Scripts/python.exe
+          else
+            WHEEL_PYTHON=wheel-check/bin/python
+          fi
+          "$WHEEL_PYTHON" -I .github/check_wheel.py
+          "$WHEEL_PYTHON" -m contextcraft --version
+          "$WHEEL_PYTHON" -m contextcraft --help
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-wheel-${{ matrix.os }}
+          path: dist/*.whl
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
 
-      - name: Upload source distribution
-        uses: actions/upload-artifact@v7
+  sdist:
+    name: Source distribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+      - name: Validate release version
+        run: uv run --no-project python .github/package_cli.py --tag "$RELEASE_TAG" --check
+      - name: Build source distribution
+        run: uv build --package contextcraft-ai --sdist --out-dir dist
+      - uses: actions/upload-artifact@v7
         with:
           name: python-sdist
           path: dist/*.tar.gz
           if-no-files-found: error
+          overwrite: true
 
-  publish-pypi:
-    name: Publish package to PyPI via Trusted Publishing (OIDC)
-    needs: [wheels, sdist]
-    runs-on: ubuntu-latest
+  publish:
+    name: Publish through Trusted Publishing
+    needs: [linux-wheels, native-wheels, sdist]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     environment:
       name: pypi
       url: https://pypi.org/p/contextcraft-ai
     permissions:
-      id-token: write
       contents: read
+      id-token: write
     steps:
-      - name: Download built artifacts
-        uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@v8
         with:
           pattern: python-*
           merge-multiple: true
-          path: dist/
-
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

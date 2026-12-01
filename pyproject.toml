@@ -1,16 +1,43 @@
-[dependency-groups]
-dev = [
-    "maturin>=1.16.0",
-    "prek>=0.5.9",
-    "pyrefly>=1.4.0",
-    "ruff>=0.14.0",
-]
+[project]
+name = "contextcraft-workspace"
+version = "0.4.0"
+requires-python = ">=3.10"
+dependencies = ["contextcraft-ai[cli]"]
+
+[tool.uv]
+package = false
 
 [tool.uv.workspace]
-members = ["binding_python"]
+members = ["python"]
+
+[tool.uv.sources]
+contextcraft-ai = { workspace = true }
+
+[dependency-groups]
+docs = ["griffe2md>=1.1,<2"]
+dev = [
+    "hatchling>=1.27,<2",
+    "packaging>=24",
+    "prek>=0.5.10",
+    "pyrefly>=0.40",
+    "pytest>=8,<10",
+    "ruff>=0.12",
+    "tomli>=2; python_version < '3.11'",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+include = ["python/**/*.py", "python/**/*.pyi", ".github/**/*.py", "docs/*.py", "tests/tools/*.py"]
+extend-exclude = ["zig-pkg", ".zig-cache", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 
 [tool.pyrefly]
-project-includes = [
-  "**/*.py*",
-  "**/*.ipynb",
-]
+python-version = "3.10"
+project-includes = ["python", ".github"]
+search-path = ["python"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

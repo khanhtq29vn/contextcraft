@@ -1,0 +1,10 @@
+{
+    objects = {
+        PROJECT = { isa = PBXProject; mainGroup = GROUP; };
+        GROUP = { isa = PBXGroup; children = (CORE,); };
+        CORE = { isa = PBXFileReference; path = Core.swift; sourceTree = SOURCE_ROOT; };
+        BUILD = { isa = PBXBuildFile; fileRef = CORE; };
+        SOURCES = { isa = PBXSourcesBuildPhase; files = (BUILD,); };
+        LIB_TARGET = { isa = PBXNativeTarget; productName = LibKit; buildPhases = (SOURCES,); };
+    };
+}

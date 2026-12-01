@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+  <title id="title">ContextCraft icon</title>
+  <g>
+    <path d="M40 32H30a9 9 0 0 0-9 9v78a9 9 0 0 0 9 9h10m80-96h10a9 9 0 0 1 9 9v78a9 9 0 0 1-9 9h-10"
+          fill="none" stroke="#F2F1F6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="49" y="45" width="62" height="13" rx="6.5" fill="#8FA9F1"/>
+    <rect x="54" y="64" width="52" height="13" rx="6.5" fill="#F296C3"/>
+    <rect x="59" y="83" width="42" height="13" rx="6.5" fill="#6CBE9B"/>
+    <rect x="64" y="102" width="32" height="13" rx="6.5" fill="#EDA65D"/>
+  </g>
+</svg>

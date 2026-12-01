@@ -1,0 +1,25 @@
+// !$*UTF8*$!
+{
+    objects = {
+        PROJECT = { isa = PBXProject; mainGroup = GROUP; };
+        GROUP = { isa = PBXGroup; children = (APP, SYNC, PORTAL, GROUP,); sourceTree = "<group>"; };
+        APP = { isa = PBXGroup; path = App; children = (MAIN, PEER,); sourceTree = "<group>"; };
+        MAIN = { isa = PBXFileReference; path = Main.swift; sourceTree = "<group>"; };
+        PEER = { isa = PBXFileReference; path = Peer.swift; sourceTree = "<group>"; };
+        PORTAL = { isa = PBXFileReference; path = Lib/Lib.xcodeproj; sourceTree = SOURCE_ROOT; };
+        MAINBUILD = { isa = PBXBuildFile; fileRef = MAIN; };
+        PEERBUILD = { isa = PBXBuildFile; fileRef = PEER; };
+        SOURCES = { isa = PBXSourcesBuildPhase; files = (MAINBUILD, PEERBUILD, MAINBUILD,); };
+        APP_TARGET = { isa = PBXNativeTarget; name = Demo; buildPhases = (SOURCES,); dependencies = (LOCAL_DEP, REMOTE_DEP,); };
+        LOCAL_DEP = { isa = PBXTargetDependency; target = UTIL_TARGET; };
+        REMOTE_DEP = { isa = PBXTargetDependency; targetProxy = PROXY; };
+        PROXY = { isa = PBXContainerItemProxy; containerPortal = PORTAL; remoteGlobalIDString = LIB_TARGET; };
+        SYNC = { isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; exceptions = (EXCEPTIONS,); };
+        EXCEPTIONS = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; target = UTIL_TARGET; membershipExceptions = (Excluded.swift,); };
+        UTIL_TARGET = { isa = PBXNativeTarget; name = "Utility-Module"; fileSystemSynchronizedGroups = (SYNC,); buildConfigurationList = CONFIGS; };
+        CONFIGS = { isa = XCConfigurationList; buildConfigurations = (DEBUG, RELEASE,); };
+        DEBUG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_MODULE_NAME = UtilModule; }; };
+        RELEASE = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_MODULE_NAME = UtilModule; }; };
+    };
+    rootObject = PROJECT;
+}

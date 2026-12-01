@@ -2,23 +2,22 @@
 
 A file for [guiding coding agents](https://agents.md/).
 
+## Reference
+
+- [Zig 0.17.0 language reference](https://ziglang.org/documentation/0.17.0/).
+- [Zig build system guide](https://ziglang.org/learn/build-system/).
+
 ## Commands
 
 Run commands from the repository root.
 
-- Setup: `just init`; `pnpm install` for docs dependencies.
-- Formatting: `uv run --locked just fmt`.
-- Linting: `uv run --locked just lint`.
-- Rust checks (formatting, Clippy, tests): `just check-rust`.
-- All tests: `just test`.
-- Individual test suites: `just test-rust`, `just test-python`.
-- Python package build: `just build-python`.
-- Generate API docs: `just gen-docs`.
-- Docs development: `just dev-docs`.
-- Docs build: `just build-docs`.
+- Build: `just build`.
+- Formatting: `just fmt`.
+- Tests: `just test`.
 - List recipes: `just --list`.
 
-## Coding Conventions
+## Coding conventions
 
-- Adding empty line between block or a group of code improves readability.
-- Only adding tests when explicitly requested.
+- Add blank lines between blocks and logical groups of code.
+- Avoid semicolons in documentation prose and comments.
+- Add tests only when explicitly requested.

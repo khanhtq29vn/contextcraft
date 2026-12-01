@@ -1,0 +1,230 @@
+{
+  "zig": {
+    "name": "Zig",
+    "outlines": "Declarations",
+    "references": "`@import`, `@embedFile`",
+    "projects": "`build.zig`, `build.zig.zon`"
+  },
+  "c": {
+    "name": "C",
+    "outlines": "Declarations and preprocessor structure",
+    "references": "`#include`",
+    "projects": "CMake, compilation database, include roots"
+  },
+  "cpp": {
+    "name": "C++",
+    "outlines": "Declarations, classes, and modules",
+    "references": "Includes and module imports",
+    "projects": "CMake, compilation database, include roots"
+  },
+  "rust": {
+    "name": "Rust",
+    "outlines": "Declarations and implementations",
+    "references": "`use`, `mod`, include macros",
+    "projects": "Cargo manifests and workspaces"
+  },
+  "swift": {
+    "name": "Swift",
+    "outlines": "Declarations and extensions",
+    "references": "Imports and local symbols",
+    "projects": "`Package.swift`, Xcode projects and workspaces"
+  },
+  "go": {
+    "name": "Go",
+    "outlines": "Declarations and types",
+    "references": "Imports, directory peers, embedded paths",
+    "projects": "`go.mod`, `go.work`"
+  },
+  "html": {
+    "name": "HTML",
+    "outlines": "Elements and embedded syntax",
+    "references": "Local links, scripts, styles, assets",
+    "projects": "Node workspace metadata"
+  },
+  "json": {
+    "name": "JSON",
+    "outlines": "Object keys and values",
+    "references": "`$ref`, `$schema`",
+    "projects": "Node metadata, Kustomize roots"
+  },
+  "javascript": {
+    "name": "JavaScript / JSX",
+    "outlines": "Declarations and exports",
+    "references": "Imports, re-exports, literal module calls",
+    "projects": "Node packages and workspaces"
+  },
+  "markdown": {
+    "name": "Markdown",
+    "outlines": "Headings, blocks, and fenced code",
+    "references": "Local links and images",
+    "projects": "—"
+  },
+  "python": {
+    "name": "Python",
+    "outlines": "Declarations and docstrings",
+    "references": "Imports, package initializers, and literal dynamic imports",
+    "projects": "`pyproject.toml`, setup files"
+  },
+  "elixir": {
+    "name": "Elixir",
+    "outlines": "Modules and declarations",
+    "references": "Aliases, imports, `require`, `use`",
+    "projects": "`mix.exs`"
+  },
+  "kotlin": {
+    "name": "Kotlin",
+    "outlines": "Declarations and types",
+    "references": "Packages, imports, qualified names",
+    "projects": "Maven, Gradle, SBT metadata"
+  },
+  "vue": {
+    "name": "Vue",
+    "outlines": "Component structure and embedded syntax",
+    "references": "Host assets and embedded imports",
+    "projects": "Node packages and workspaces"
+  },
+  "svelte": {
+    "name": "Svelte",
+    "outlines": "Component structure and embedded syntax",
+    "references": "Host assets and embedded imports",
+    "projects": "Node packages and workspaces"
+  },
+  "typescript": {
+    "name": "TypeScript",
+    "outlines": "Declarations, types, and exports",
+    "references": "Imports and module references",
+    "projects": "Node packages, TypeScript configuration"
+  },
+  "tsx": {
+    "name": "TSX",
+    "outlines": "Declarations, types, and JSX",
+    "references": "Imports and module references",
+    "projects": "Node packages, TypeScript configuration"
+  },
+  "toml": {
+    "name": "TOML",
+    "outlines": "Table headers, keys, and values",
+    "references": "No extractor",
+    "projects": "—"
+  },
+  "yaml": {
+    "name": "YAML",
+    "outlines": "Mappings, sequences, and scalars",
+    "references": "Supported literal resource and file paths",
+    "projects": "Kustomize roots"
+  },
+  "bash": {
+    "name": "Bash",
+    "outlines": "Functions and shell structure",
+    "references": "Literal `source` and dot commands",
+    "projects": "—"
+  },
+  "csharp": {
+    "name": "C#",
+    "outlines": "Types, namespaces, and declarations",
+    "references": "Using directives and qualified names",
+    "projects": "`.csproj` references"
+  },
+  "lua": {
+    "name": "Lua",
+    "outlines": "Functions and declarations",
+    "references": "`require`, `dofile`, `loadfile`",
+    "projects": "Rockspec metadata"
+  },
+  "ruby": {
+    "name": "Ruby",
+    "outlines": "Classes, modules, and declarations",
+    "references": "`require`, `require_relative`, `load`, `autoload`",
+    "projects": "Ruby manifests"
+  },
+  "scala": {
+    "name": "Scala",
+    "outlines": "Classes, objects, traits, and declarations",
+    "references": "Import/export selectors and qualified names",
+    "projects": "Maven, Gradle, SBT metadata"
+  },
+  "graphql": {
+    "name": "GraphQL",
+    "outlines": "Types, operations, and fragments",
+    "references": "Fragment spreads and import comments",
+    "projects": "—"
+  },
+  "hcl": {
+    "name": "HCL / Terraform",
+    "outlines": "Blocks and attributes",
+    "references": "Local modules, file/template calls, directory peers",
+    "projects": "Terraform directory roots"
+  },
+  "dockerfile": {
+    "name": "Dockerfile / Containerfile",
+    "outlines": "Instructions and stages",
+    "references": "Local `COPY`/`ADD`, per-instruction exclusions",
+    "projects": "Repository-root context, Docker ignore rules"
+  },
+  "make": {
+    "name": "Make",
+    "outlines": "Targets, rules, and assignments",
+    "references": "Literal includes and prerequisites",
+    "projects": "Makefile source roots"
+  },
+  "just": {
+    "name": "Just",
+    "outlines": "Recipes, modules, and assignments",
+    "references": "Imports, modules, and recipe dependencies",
+    "projects": "Justfile source roots"
+  },
+  "rst": {
+    "name": "reStructuredText",
+    "outlines": "Sections and directives",
+    "references": "Include and image directives, Sphinx toctrees",
+    "projects": "—"
+  },
+  "css": {
+    "name": "CSS",
+    "outlines": "Rules, declarations, and conditional headers",
+    "references": "`@import`, CSS modules, local assets",
+    "projects": "Node workspace metadata"
+  },
+  "scss": {
+    "name": "SCSS",
+    "outlines": "Rules, declarations, and mixins",
+    "references": "Imports, `@use`, `@forward`, supported assets",
+    "projects": "Node workspace metadata"
+  },
+  "protobuf": {
+    "name": "Protocol Buffers",
+    "outlines": "Messages, enums, and services",
+    "references": "Imports and qualified names",
+    "projects": "`buf.yaml` roots"
+  },
+  "cmake": {
+    "name": "CMake",
+    "outlines": "Commands and target structure",
+    "references": "Includes, subdirectories, sources, targets",
+    "projects": "`CMakeLists.txt`"
+  },
+  "sql": {
+    "name": "SQL",
+    "outlines": "Statements and schema declarations",
+    "references": "Schema-object references",
+    "projects": "—"
+  },
+  "java": {
+    "name": "Java",
+    "outlines": "Classes, records, and declarations",
+    "references": "Packages, imports, qualified names",
+    "projects": "Maven, Gradle, SBT metadata"
+  },
+  "php": {
+    "name": "PHP",
+    "outlines": "Classes, namespaces, and declarations",
+    "references": "Namespace imports and literal includes",
+    "projects": "Composer autoload metadata"
+  },
+  "r": {
+    "name": "R",
+    "outlines": "Functions and assignments",
+    "references": "Source calls and package references",
+    "projects": "`DESCRIPTION`"
+  }
+}

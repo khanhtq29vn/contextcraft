@@ -1,75 +1,28 @@
-# Rust build output
-/target/
+# Operating system files
+.DS_Store
 
-# Build output and distributions
-build/
-dist/
-sdist/
-wheels/
-share/python-wheels/
+# Zig builds and dependencies
+.zig-cache/
+zig-out/
+zig-pkg/
 
-# Python bytecode and extensions
+# Python environments and caches
+.venv*/
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
+.pytest_cache/
+.ruff_cache/
+.pyrefly_cache/
 
-# Python packaging
-*.egg
-*.egg-info/
-.eggs/
-eggs/
-develop-eggs/
-downloads/
-lib/
-lib64/
-parts/
-var/
-.installed.cfg
-MANIFEST
+# Python distributions and generated package files
+/python/dist/
+/python/contextcraft/_bin/
+/python/contextcraft/_lib/
+/python/contextcraft/_licenses/
+/python/contextcraft/cli/index.html
 
-# Virtual environments and local configuration
-.venv/
-venv/
-ENV/
-env/
-.python-version
-.env
-.env.*
-
-# Node.js dependencies
+# JavaScript dependencies
 node_modules/
 
-# Testing, linting, and coverage
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.nox/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.hypothesis/
-
-# Documentation build output
-site/
-docs/_build/
-
-# ContextCraft caches and output
-.contextcraft_cache/
-.aider.tags.cache*/
-.impeccable/
-context_output.md
-context_output.xml
-context_output.json
-
-# JetBrains workspace state; keep shared run configurations
-.idea/*
-!.idea/runConfigurations/
-!.idea/runConfigurations/*.xml
-
-# OS and editor files
-.DS_Store
-Thumbsumbs.db
-*.swp
-*~
+# Distribution output
+/dist/

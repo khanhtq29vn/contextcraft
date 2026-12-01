@@ -1,16 +1,20 @@
-[language-server.pyrefly]
-command = "pyrefly"
-args = ["lsp"]
+[language-server.zls]
+command = "zls"
 
-[language-server.ty]
-command = "ty"
-args = ["server"]
+[language-server.pyrefly]
+command = "uv"
+args = ["run", "--locked", "--no-sync", "pyrefly", "lsp"]
 
 [language-server.ruff]
-command = "ruff"
-args = ["server"]
+command = "uv"
+args = ["run", "--locked", "--no-sync", "ruff", "server"]
+
+[[language]]
+name = "zig"
+language-servers = ["zls"]
+formatter = { command = "zig", args = ["fmt", "--stdin"] }
 
 [[language]]
 name = "python"
-language-servers = ["pyrefly", "ty", "ruff"]
-formatter = { command = "sh", args = ["-c", "ruff check --select I --fix - | ruff format -"] }
+language-servers = ["pyrefly", { name = "ruff", except-features = ["hover"] }]
+formatter = { command = "uv", args = ["run", "--locked", "--no-sync", "ruff", "format", "--stdin-filename", "%{buffer_name}", "-"] }
