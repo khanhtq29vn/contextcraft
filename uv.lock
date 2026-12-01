@@ -74,10 +74,10 @@ requires-dist = [{ name = "contextcraft-ai", extras = ["cli"], editable = "pytho
 dev = [
     { name = "hatchling", specifier = ">=1.27,<2" },
     { name = "packaging", specifier = ">=24" },
-    { name = "prek", specifier = ">=0.5.10" },
-    { name = "pyrefly", specifier = ">=0.40" },
+    { name = "prek", specifier = ">=0.5.11" },
+    { name = "pyrefly", specifier = ">=1.5.0" },
     { name = "pytest", specifier = ">=8,<10" },
-    { name = "ruff", specifier = ">=0.12" },
+    { name = "ruff", specifier = ">=0.17.6" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
 ]
 docs = [{ name = "griffe2md", specifier = ">=1.1,<2" }]

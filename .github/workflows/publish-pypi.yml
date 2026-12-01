@@ -94,7 +94,7 @@ jobs:
           version: 0.17.1
           cache-key: python-${{ matrix.os }}-yaml-git
           cache-size-limit: 8192
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}

@@ -85,6 +85,22 @@ AI-assisted contributions follow the same review standard: read the changes,
 verify APIs and commands against the implementation, and submit only code you
 understand and can explain.
 
+## Dependency update reports
+
+The Dependency updates workflow checks upstream Git revisions weekly on Mondays
+at 07:00 UTC and supports manual runs. It maintains one report issue with separate
+sections for normal dependencies and Tree-sitter grammars. Both Zig manifests are
+covered, including Quicktok's upstream source. Explicit branches in dependency URLs
+are respected. Packaged sources supply their pinned revision through embedded Git
+metadata. No package-registry version checks are performed. The workflow does not
+change pins or close or reopen the report issue.
+Python, npm, and GitHub Actions updates remain managed by Dependabot.
+
+For a local preview, run `.github/dependency_updates.py` with Python and
+`--output <path>` after `zig build --fetch`. Publishing requires the explicit `--publish` option, `GH_REPO`,
+and an authenticated GitHub CLI. Grammar updates still need the native language
+and integration checks before their pins are changed.
+
 ## Releases
 
 Release Please manages version updates and GitHub releases through the
