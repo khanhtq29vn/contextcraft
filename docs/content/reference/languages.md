@@ -21,12 +21,14 @@ understanding of every construct.
 
 | Language | Recognized files | Outlines | Local references | Project metadata |
 | -------- | ---------------- | -------- | ---------------- | ---------------- |
+| Astro | `.astro` | Component structure and embedded TypeScript, scripts, and styles | Frontmatter imports, embedded imports, and host assets | Node packages and TypeScript configuration |
 | Bash | `.sh`, `.bashrc`, `.bash_profile`, `.profile` | Functions and shell structure | Literal `source` and dot commands | — |
 | C | `.c`, `.h` | Declarations and preprocessor structure | `#include` | CMake, compilation database, include roots |
 | C# | `.cs`, `.csx` | Types, namespaces, and declarations | Using directives and qualified names | `.csproj` references |
 | C++ | `.cpp`, `.cc`, `.cxx`, `.c++`, `.C`, `.hpp`, `.hh`, `.hxx`, `.h++`, `.H`, `.ipp`, `.tpp`, `.inl`, `.cppm`, `.ixx`, `.mpp`, `.cxxm`, `.ccm` | Declarations, classes, and modules | Includes and module imports | CMake, compilation database, include roots |
 | CMake | `.cmake`, `CMakeLists.txt` | Commands and target structure | Includes, subdirectories, sources, targets | `CMakeLists.txt` |
 | CSS | `.css` | Rules, declarations, and conditional headers | `@import`, CSS modules, local assets | Node workspace metadata |
+| Dart / Flutter | `.dart` | Classes, mixins, extensions, and declarations | Imports, exports, conditional URIs, and parts | `pubspec.yaml`, path dependencies and workspaces |
 | Dockerfile / Containerfile | `.dockerfile`, `.containerfile`, `Dockerfile`, `Containerfile` | Instructions and stages | Local `COPY`/`ADD`, per-instruction exclusions | Repository-root context, Docker ignore rules |
 | Elixir | `.ex`, `.exs` | Modules and declarations | Aliases, imports, `require`, `use` | `mix.exs` |
 | Go | `.go` | Declarations and types | Imports, directory peers, embedded paths | `go.mod`, `go.work` |
@@ -41,7 +43,9 @@ understanding of every construct.
 | Lua | `.lua` | Functions and declarations | `require`, `dofile`, `loadfile` | Rockspec metadata |
 | Make | `.mk`, `.mak`, `.make`, `Makefile`, `makefile`, `GNUmakefile` | Targets, rules, and assignments | Literal includes and prerequisites | Makefile source roots |
 | Markdown | `.md`, `.markdown`, `.mdown`, `.mkd` | Headings, blocks, and fenced code | Local links and images | — |
+| Nix | `.nix` | Attribute bindings, functions, and inheritance | Literal paths and imports, local flake inputs | Flake roots, directory `default.nix` |
 | PHP | `.php`, `.phtml`, `.php3`, `.php4`, `.php5`, `.phps` | Classes, namespaces, and declarations | Namespace imports and literal includes | Composer autoload metadata |
+| PowerShell | `.ps1`, `.psm1`, `.psd1` | Functions, classes, parameters, and manifest keys | Literal dot sourcing, module imports, and manifest paths | `.psd1` module manifests |
 | Protocol Buffers | `.proto` | Messages, enums, and services | Imports and qualified names | `buf.yaml` roots |
 | Python | `.py`, `.pyi`, `.pyw` | Declarations and docstrings | Imports, package initializers, and literal dynamic imports | `pyproject.toml`, setup files |
 | R | `.r`, `.R` | Functions and assignments | Source calls and package references | `DESCRIPTION` |
@@ -83,3 +87,24 @@ Detection comes from the
 [language registry](https://github.com/khanhtq29vn/contextcraft/blob/main/src/languages/registry.zig).
 Capability descriptions are reviewed against the
 [language handlers](https://github.com/khanhtq29vn/contextcraft/tree/main/src/languages).
+
+## Dart, PowerShell, Astro, and Nix
+
+Dart resolves relative imports, exports, conditional URI alternatives, and parts.
+Pub metadata supplies package names, local path dependencies, dependency overrides,
+and explicit workspace membership. Hosted and SDK packages remain external unless
+a declared dependency identifies a package in the same workspace.
+
+PowerShell resolves literal dot-sourced scripts and `Import-Module` paths,
+including `$PSScriptRoot` and Windows path separators. Module manifests contribute
+literal root-module, nested-module, script, and required-module paths. Computed
+expressions and module lookup through the machine's `PSModulePath` are not evaluated.
+The upstream grammar does not support `using module` declarations.
+
+Astro combines HTML structure and assets with TypeScript frontmatter, script and
+style blocks, and captured template expressions. Node packages and TypeScript
+configuration supply the same import resolution used by other web components.
+
+Nix resolves literal repository paths, directory imports through `default.nix`,
+and literal `path:` flake inputs through `flake.nix`. Search paths such as
+`<nixpkgs>`, absolute machine paths, and computed imports are not evaluated.

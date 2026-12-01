@@ -78,7 +78,7 @@ fn jsProbe(c: *Context, base: []const u8, typed: bool) !bool {
         if (try c.probe(base[0 .. base.len - extension.len], &.{ ".ts", ".tsx", ".d.ts" }, &.{})) return true;
     }
 
-    const extensions: []const []const u8 = if (typed) &.{ ".ts", ".tsx", ".d.ts", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".json", ".vue", ".svelte" } else &.{ ".js", ".jsx", ".mjs", ".cjs", ".json", ".ts", ".tsx", ".vue", ".svelte" };
+    const extensions: []const []const u8 = if (typed) &.{ ".ts", ".tsx", ".d.ts", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".json", ".vue", ".svelte", ".astro" } else &.{ ".js", ".jsx", ".mjs", ".cjs", ".json", ".ts", ".tsx", ".vue", ".svelte", ".astro" };
     if (try c.probe(base, extensions, &.{})) return true;
 
     for (c.model.projects) |project| {

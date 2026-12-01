@@ -129,3 +129,17 @@ def test_literal_output_path_does_not_replace_matching_input(native_cli, reposit
         assert "a.json" in files and "[a].json" not in files
         artifacts.append(artifact)
     assert artifacts[0] == artifacts[1]
+
+
+@pytest.mark.parametrize("language", ["dart", "powershell", "astro", "nix"])
+@pytest.mark.parametrize("output_format", ["markdown", "json", "xml"])
+def test_new_language_artifacts_match(native_cli, language, output_format):
+    root = ROOT / "tests/fixtures" / language
+    args = (".", "--format", output_format, "--budget", "400")
+    native = run(native_cli, root, *args)
+    python = run(None, root, *args)
+    assert native.returncode == 0, native.stderr
+    assert python.returncode == 0, python.stderr
+    assert native.stdout == python.stdout
+    with TokenCounter() as counter:
+        assert counter.count(native.stdout) <= 400

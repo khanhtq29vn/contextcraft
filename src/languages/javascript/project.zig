@@ -7,7 +7,7 @@ const r = @import("../../project/metadata.zig");
 const Model = @import("../../project/Model.zig");
 const Index = @import("../../repo/Index.zig");
 
-pub const supported_languages: []const @import("../registry.zig").Id = &.{ .javascript, .typescript, .tsx, .vue, .svelte, .html, .css, .scss, .json };
+pub const supported_languages: []const @import("../registry.zig").Id = &.{ .javascript, .typescript, .tsx, .vue, .svelte, .astro, .html, .css, .scss, .json };
 
 pub fn discover(storage: std.mem.Allocator, scratch: std.mem.Allocator, sources: []const File, index: *const Index) ![]const Model.Project {
     var projects: std.ArrayList(Model.Project) = .empty;

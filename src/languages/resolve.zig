@@ -7,6 +7,9 @@ const Ref = @import("../analysis/references.zig").ModuleImport;
 
 pub fn resolve(c: *Context, ref: Ref) !Candidates {
     return switch (ref.kind) {
+        .dart => try resolveWith(@import("dart/resolve.zig"), c, ref),
+        .powershell => try resolveWith(@import("powershell/resolve.zig"), c, ref),
+        .nix => try resolveWith(@import("nix/resolve.zig"), c, ref),
         .asset => try resolveWith(@import("assets.zig"), c, ref),
         .yaml => try resolveWith(@import("yaml/resolve.zig"), c, ref),
         .cpp => try resolveWith(@import("cpp/resolve.zig"), c, ref),

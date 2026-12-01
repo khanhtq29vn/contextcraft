@@ -9,6 +9,8 @@ Generated output redacts potential secrets by default and keeps sensitive files,
 such as `.env`, private keys, and credential stores, path-only. Detection covers
 common token formats, private-key blocks, credential assignments, bearer values,
 and credentials in URLs, but unfamiliar or constructed values may be missed.
+Sensitive filenames are matched without regard to letter case, so `.ENV` and
+`Credentials.json` receive the same protection as their lowercase forms.
 
 ## Select a mode
 

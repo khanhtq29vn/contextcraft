@@ -4,6 +4,9 @@ const Model = @import("../project/Model.zig");
 const Id = @import("registry.zig").Id;
 
 pub const providers = .{
+    .{ .kind = Model.Kind.powershell, .handler = @import("powershell/project.zig") },
+    .{ .kind = Model.Kind.nix, .handler = @import("nix/project.zig") },
+    .{ .kind = Model.Kind.dart, .handler = @import("dart/project.zig") },
     .{ .kind = Model.Kind.python, .handler = @import("python/project.zig") },
     .{ .kind = Model.Kind.go, .handler = @import("go/project.zig") },
     .{ .kind = Model.Kind.composer, .handler = @import("php/project.zig") },

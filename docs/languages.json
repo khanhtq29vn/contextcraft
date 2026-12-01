@@ -57,7 +57,7 @@
     "name": "Markdown",
     "outlines": "Headings, blocks, and fenced code",
     "references": "Local links and images",
-    "projects": "—"
+    "projects": "\u2014"
   },
   "python": {
     "name": "Python",
@@ -105,7 +105,7 @@
     "name": "TOML",
     "outlines": "Table headers, keys, and values",
     "references": "No extractor",
-    "projects": "—"
+    "projects": "\u2014"
   },
   "yaml": {
     "name": "YAML",
@@ -117,7 +117,7 @@
     "name": "Bash",
     "outlines": "Functions and shell structure",
     "references": "Literal `source` and dot commands",
-    "projects": "—"
+    "projects": "\u2014"
   },
   "csharp": {
     "name": "C#",
@@ -147,7 +147,7 @@
     "name": "GraphQL",
     "outlines": "Types, operations, and fragments",
     "references": "Fragment spreads and import comments",
-    "projects": "—"
+    "projects": "\u2014"
   },
   "hcl": {
     "name": "HCL / Terraform",
@@ -177,7 +177,7 @@
     "name": "reStructuredText",
     "outlines": "Sections and directives",
     "references": "Include and image directives, Sphinx toctrees",
-    "projects": "—"
+    "projects": "\u2014"
   },
   "css": {
     "name": "CSS",
@@ -207,7 +207,7 @@
     "name": "SQL",
     "outlines": "Statements and schema declarations",
     "references": "Schema-object references",
-    "projects": "—"
+    "projects": "\u2014"
   },
   "java": {
     "name": "Java",
@@ -226,5 +226,29 @@
     "outlines": "Functions and assignments",
     "references": "Source calls and package references",
     "projects": "`DESCRIPTION`"
+  },
+  "dart": {
+    "name": "Dart / Flutter",
+    "outlines": "Classes, mixins, extensions, and declarations",
+    "references": "Imports, exports, conditional URIs, and parts",
+    "projects": "`pubspec.yaml`, path dependencies and workspaces"
+  },
+  "powershell": {
+    "name": "PowerShell",
+    "outlines": "Functions, classes, parameters, and manifest keys",
+    "references": "Literal dot sourcing, module imports, and manifest paths",
+    "projects": "`.psd1` module manifests"
+  },
+  "astro": {
+    "name": "Astro",
+    "outlines": "Component structure and embedded TypeScript, scripts, and styles",
+    "references": "Frontmatter imports, embedded imports, and host assets",
+    "projects": "Node packages and TypeScript configuration"
+  },
+  "nix": {
+    "name": "Nix",
+    "outlines": "Attribute bindings, functions, and inheritance",
+    "references": "Literal paths and imports, local flake inputs",
+    "projects": "Flake roots, directory `default.nix`"
   }
 }

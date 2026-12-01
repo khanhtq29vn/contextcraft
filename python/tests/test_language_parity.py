@@ -267,3 +267,75 @@ def test_missing_relative_python_import_does_not_guess_ancestor_packages():
             Input("script/scaffold/__init__.py", ""),
         ]
     )
+
+
+@pytest.mark.parametrize("workers", [1, 3])
+@pytest.mark.parametrize(
+    ("language", "importer", "dependencies"),
+    [
+        ("dart", "lib/main.dart", {"lib/message.dart", "lib/part.dart"}),
+        ("powershell", "main.ps1", {"helper.ps1", "Greeting.psd1"}),
+        (
+            "astro",
+            "Greeting.astro",
+            {"Card.astro", "message.ts", "client.ts", "theme.css", "logo.svg"},
+        ),
+        ("nix", "default.nix", {"helper.nix", "package/default.nix", "asset.txt"}),
+    ],
+)
+def test_new_language_fixtures_through_python_abi(language, importer, dependencies, workers):
+    with (
+        Engine(Config(analysis_workers=workers)) as engine,
+        engine.analyze_inputs(fixture_inputs(language)) as analysis,
+    ):
+        metadata = analysis.metadata()
+        names = {file.id: file.path for file in metadata.files}
+        main = next(file for file in metadata.files if file.path == importer)
+        assert main.language == language
+        assert not main.has_syntax_errors
+        edges = {(names[edge.importer], names[edge.dependency]) for edge in metadata.edges}
+        assert {(importer, dependency) for dependency in dependencies} <= edges
+        for output_format in ("markdown", "json", "xml"):
+            artifact = engine.generate(
+                analysis, Config(budget_tokens=400, output_format=output_format)
+            )
+            assert artifact.tokens <= 400
+            assert artifact.content
+
+
+def test_new_languages_allow_explicit_overrides_and_markdown_fences():
+    with Engine() as engine:
+        for language, source in [
+            ("dart", "String greet() => 'hello';\n"),
+            ("powershell", "function Get-Greeting { return 'hello' }\n"),
+            ("astro", "---\nconst name: string = 'world';\n---\n<h1>{name}</h1>\n"),
+            ("nix", '{ greeting = name: "Hello ${name}"; }\n'),
+        ]:
+            with engine.analyze_inputs([Input("source.custom", source, language)]) as analysis:
+                assert analysis.metadata().files[0].language == language
+                assert not analysis.metadata().files[0].has_syntax_errors
+            with engine.analyze_inputs(
+                [Input("README.md", f"```{language}\n{source}```\n")]
+            ) as analysis:
+                assert not analysis.metadata().files[0].has_syntax_errors
+
+
+def test_dart_and_astro_generated_directories_are_excluded(tmp_path):
+    for name in ("main.dart", ".dart_tool/generated.dart", ".pub-cache/package.dart"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("const value = 1;\n", encoding="utf-8")
+    for name in ("Page.astro", ".astro/generated.astro"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("<h1>Hello</h1>\n", encoding="utf-8")
+    (tmp_path / "pubspec.yaml").write_text("name: demo\n", encoding="utf-8")
+    generated = tmp_path / "build/generated.dart"
+    generated.parent.mkdir()
+    generated.write_text("const generated = 1;\n", encoding="utf-8")
+    with Engine() as engine, engine.analyze_path(tmp_path) as analysis:
+        assert {file.path for file in analysis.metadata().files} == {
+            "main.dart",
+            "Page.astro",
+            "pubspec.yaml",
+        }

@@ -1,0 +1,4 @@
+name: demo
+dependencies:
+  helper:
+    path: ../helper

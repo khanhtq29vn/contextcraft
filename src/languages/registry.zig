@@ -4,7 +4,7 @@
 const std = @import("std");
 const ts = @import("tree_sitter");
 
-pub const Id = enum { zig, c, cpp, rust, swift, go, html, json, javascript, markdown, python, elixir, kotlin, vue, svelte, typescript, tsx, toml, yaml, bash, csharp, lua, ruby, scala, graphql, hcl, dockerfile, make, just, rst, css, scss, protobuf, cmake, sql, java, php, r, markdown_inline };
+pub const Id = enum { zig, c, cpp, rust, swift, go, html, json, javascript, markdown, python, elixir, kotlin, vue, svelte, typescript, tsx, toml, yaml, bash, csharp, lua, ruby, scala, graphql, hcl, dockerfile, make, just, rst, css, scss, protobuf, cmake, sql, java, php, r, markdown_inline, dart, powershell, astro, nix };
 
 pub const Descriptor = struct {
     id: Id,
@@ -55,6 +55,10 @@ pub const Descriptor = struct {
             .java => tree_sitter_java(),
             .php => tree_sitter_php(),
             .r => tree_sitter_r(),
+            .dart => tree_sitter_dart(),
+            .powershell => tree_sitter_powershell(),
+            .astro => tree_sitter_astro(),
+            .nix => tree_sitter_nix(),
             .markdown_inline => tree_sitter_markdown_inline(),
         };
     }
@@ -100,6 +104,10 @@ pub const descriptors = [_]Descriptor{
     .{ .id = .php, .ignore_patterns = @import("php/ignore.zig").patterns, .extensions = &.{ ".php", ".phtml", ".php3", ".php4", ".php5", ".phps" }, .filenames = &.{}, .query = @embedFile("php/outline.scm") ++ "\n" ++ @embedFile("php/references.scm") },
     .{ .id = .r, .ignore_patterns = @import("r/ignore.zig").patterns, .extensions = &.{ ".r", ".R" }, .filenames = &.{}, .query = @embedFile("r/outline.scm") ++ "\n" ++ @embedFile("r/references.scm") },
     .{ .id = .markdown_inline, .extensions = &.{}, .query = @embedFile("markdown/inline.scm") ++ "\n" ++ @embedFile("markdown/references.scm") },
+    .{ .id = .dart, .ignore_patterns = @import("dart/ignore.zig").patterns, .extensions = &.{".dart"}, .query = @embedFile("dart/outline.scm") ++ "\n" ++ @embedFile("dart/references.scm") },
+    .{ .id = .powershell, .extensions = &.{ ".ps1", ".psm1", ".psd1" }, .query = @embedFile("powershell/outline.scm") ++ "\n" ++ @embedFile("powershell/references.scm") },
+    .{ .id = .astro, .ignore_patterns = @import("astro/ignore.zig").patterns, .extensions = &.{".astro"}, .query = @embedFile("astro/outline.scm") ++ "\n" ++ @embedFile("html/references.scm") },
+    .{ .id = .nix, .extensions = &.{".nix"}, .query = @embedFile("nix/outline.scm") ++ "\n" ++ @embedFile("nix/references.scm") },
 };
 
 comptime {
@@ -175,6 +183,8 @@ pub fn detectSource(path: []const u8, source: ?[]const u8) ?Id {
     if (std.mem.eql(u8, interpreter, "bash") or std.mem.eql(u8, interpreter, "sh") or std.mem.eql(u8, interpreter, "dash")) return .bash;
     if (std.mem.eql(u8, interpreter, "ruby")) return .ruby;
     if (std.mem.eql(u8, interpreter, "elixir")) return .elixir;
+    if (std.mem.eql(u8, interpreter, "dart")) return .dart;
+    if (std.mem.eql(u8, interpreter, "pwsh") or std.mem.eql(u8, interpreter, "powershell")) return .powershell;
     if (std.mem.eql(u8, interpreter, "Rscript")) return .r;
     if (std.mem.eql(u8, interpreter, "lua") or std.mem.startsWith(u8, interpreter, "lua5.")) return .lua;
     if (std.mem.eql(u8, interpreter, "scala")) return .scala;
@@ -221,6 +231,10 @@ pub extern "c" fn tree_sitter_java() ?*const ts.TSLanguage;
 pub extern "c" fn tree_sitter_php() ?*const ts.TSLanguage;
 pub extern "c" fn tree_sitter_r() ?*const ts.TSLanguage;
 
+pub extern "c" fn tree_sitter_dart() ?*const ts.TSLanguage;
+pub extern "c" fn tree_sitter_powershell() ?*const ts.TSLanguage;
+pub extern "c" fn tree_sitter_astro() ?*const ts.TSLanguage;
+pub extern "c" fn tree_sitter_nix() ?*const ts.TSLanguage;
 extern fn tree_sitter_markdown_inline() ?*const ts.TSLanguage;
 
 /// Declaration indexing policy shared by related language families.

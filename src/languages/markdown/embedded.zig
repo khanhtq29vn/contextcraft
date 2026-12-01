@@ -25,6 +25,7 @@ pub fn segment(current: ts.TSNode, name: []const u8, source: []const u8) ?Segmen
 pub fn fence(label: []const u8) ?Id {
     const Alias = struct { name: []const u8, id: Id };
     const aliases = [_]Alias{
+        .{ .name = "ps1", .id = .powershell }, .{ .name = "pwsh", .id = .powershell },
         .{ .name = "js", .id = .javascript },  .{ .name = "jsx", .id = .javascript },
         .{ .name = "ts", .id = .typescript },  .{ .name = "py", .id = .python },
         .{ .name = "sh", .id = .bash },        .{ .name = "shell", .id = .bash },

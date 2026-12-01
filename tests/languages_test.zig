@@ -13,6 +13,10 @@ test "every registered grammar accepts its extraction queries" {
 test "language fixtures expose declarations and valid source spans" {
     const Fixture = struct { language: cc.analysis.languages.Id, source: []const u8 };
     const fixtures = [_]Fixture{
+        .{ .language = .dart, .source = @embedFile("fixtures/dart/lib/main.dart") },
+        .{ .language = .powershell, .source = @embedFile("fixtures/powershell/main.ps1") },
+        .{ .language = .astro, .source = @embedFile("fixtures/astro/Greeting.astro") },
+        .{ .language = .nix, .source = @embedFile("fixtures/nix/default.nix") },
         .{ .language = .python, .source = @embedFile("fixtures/python/app/auth.py") },
         .{ .language = .javascript, .source = @embedFile("fixtures/javascript/main.js") },
         .{ .language = .typescript, .source = @embedFile("fixtures/typescript/main.ts") },

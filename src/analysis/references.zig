@@ -25,7 +25,7 @@ pub const RustModule = struct {
 
 /// The resolver uses the syntax family even when this reference came from an
 /// embedded script, style, template expression, or fenced code example.
-pub const ImportKind = enum { cpp, javascript, python, go, jvm, dotnet, elixir, php, ruby, lua, r, asset, css, scss, graphql, protobuf, hcl, bash, cmake, make, just, sql, json, yaml, markdown, rst };
+pub const ImportKind = enum { cpp, javascript, python, go, jvm, dotnet, elixir, php, ruby, lua, r, asset, css, scss, graphql, protobuf, hcl, bash, cmake, make, just, sql, json, yaml, markdown, rst, dart, powershell, nix };
 pub const Binding = struct { local: []const u8, imported: []const u8 };
 pub const ModuleImport = struct {
     kind: ImportKind,

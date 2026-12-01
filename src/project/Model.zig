@@ -2,7 +2,7 @@
 
 const File = @import("../repo/File.zig");
 
-pub const Kind = enum { cargo, swift, zig, javascript, python, go, jvm, dotnet, composer, mix, ruby, lua, r, terraform, cmake, make, just, protobuf, infrastructure };
+pub const Kind = enum { cargo, swift, zig, javascript, python, go, jvm, dotnet, composer, mix, ruby, lua, r, terraform, cmake, make, just, protobuf, infrastructure, dart, powershell, nix };
 pub const TargetKind = enum { library, executable, test_target, build };
 
 pub const Dependency = struct { alias: []const u8, root: []const u8 = "", local: bool = true, usage: enum { normal, development, build } = .normal };

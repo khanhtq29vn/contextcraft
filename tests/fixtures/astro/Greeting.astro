@@ -1,0 +1,11 @@
+---
+import Card from './Card.astro';
+import { message } from './message';
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<Card><h1>{message(name)}</h1></Card>
+{[name].map(item => <Card><span>{item}</span></Card>)}
+<img src="./logo.svg" />
+<script>import './client.ts';</script>
+<style>@import './theme.css'; h1 { color: red; }</style>

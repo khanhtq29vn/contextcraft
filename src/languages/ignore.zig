@@ -28,6 +28,8 @@ pub const patterns = blk: {
 
 /// Names of generated child directories beside a recognized manifest.
 pub fn generatedDirectories(filename: []const u8) []const []const u8 {
+    if (std.mem.eql(u8, filename, "pubspec.yaml")) return &.{"build"};
+
     const directories = java.generatedDirectories(filename);
     if (directories.len > 0) return directories;
 

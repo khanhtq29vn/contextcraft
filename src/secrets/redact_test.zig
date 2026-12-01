@@ -34,3 +34,23 @@ test "redaction rejects out of bounds and split UTF-8 spans" {
         }}));
     }
 }
+
+test "sensitive filenames remain protected across case variations" {
+    var engine = try cc.Engine.init(std.testing.allocator);
+    defer engine.deinit();
+    const source = "CUSTOM=synthetic-private-value\n";
+
+    for ([_][]const u8{ ".ENV", ".Env.Local", "nested/.NETRC", "Credentials.json", "ID_ED25519", "SERVICE-ACCOUNT.JSON" }) |path| {
+        try std.testing.expect(cc.secrets.Policy.sensitivePath(path));
+        var analysis = try engine.analyze(&.{.{ .path = path, .source = source }}, .{});
+        defer analysis.deinit();
+        var artifact = try engine.generate(&analysis, .{});
+        defer artifact.deinit();
+        try std.testing.expect(std.mem.indexOf(u8, artifact.content, source) == null);
+        try std.testing.expect(artifact.findings.len > 0);
+        try std.testing.expectError(error.SecretsDetected, engine.generate(&analysis, .{ .secrets = .{ .mode = .block } }));
+    }
+
+    try std.testing.expect(!cc.secrets.Policy.sensitivePath("environment.txt"));
+    try std.testing.expect(!cc.secrets.Policy.sensitivePath("mycredentials.json"));
+}
