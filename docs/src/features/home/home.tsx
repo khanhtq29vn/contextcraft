@@ -1,12 +1,12 @@
-import { Metadata } from "#/components/metadata";
-import { Link } from "#/components/navigation-link";
-import { components } from "#/mdx/components";
-import { site } from "#/site";
+import { Metadata } from "@pinanek/docskit/metadata";
+import { Link } from "@pinanek/docskit/link";
+import { components } from "@pinanek/docskit/mdx";
+import { site } from "../../site";
 import { HomeStory } from "./home-story";
 import HomeResources from "./resources.md";
 import styles from "./home.module.css";
 
-export function Home() {
+export default function Home() {
   return (
     <div className={styles.home}>
       <Metadata />

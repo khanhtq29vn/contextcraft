@@ -3,8 +3,7 @@
 
 # Build output and generated routes
 /dist/
-/.waku/
-/src/pages.gen.ts
+/.docskit/
 
 # Copied assets
 /public/logos/

@@ -214,114 +214,33 @@ settings:
 
 catalogs:
   default:
-    '@base-ui/react':
-      specifier: ^1.9.0
-      version: 1.9.0
-    '@fontsource-variable/hanken-grotesk':
-      specifier: ^5.3.0
-      version: 5.3.0
-    '@fontsource-variable/jetbrains-mono':
-      specifier: ^5.3.0
-      version: 5.3.0
-    '@mdx-js/rollup':
-      specifier: ^3.1.1
-      version: 3.1.1
-    '@react-spring/web':
-      specifier: ^10.1.2
-      version: 10.1.2
-    '@types/hast':
-      specifier: ^3.0.5
-      version: 3.0.5
-    '@types/mdx':
-      specifier: ^2.0.14
-      version: 2.0.14
-    '@types/node':
-      specifier: ^26.6.6
-      version: 26.6.11
+    '@pinanek/docskit':
+      specifier: ^0.2.2
+      version: 0.2.2
     '@types/react':
       specifier: ^19.3.0
       version: 19.3.3
     '@types/react-dom':
       specifier: ^19.3.0
       version: 19.3.0
-    estree-util-value-to-estree:
-      specifier: ^3.5.0
-      version: 3.5.0
-    hast-util-to-string:
-      specifier: ^3.0.1
-      version: 3.0.1
-    lightningcss:
-      specifier: ^1.33.0
-      version: 1.33.0
     lucide-react:
       specifier: ^1.78.0
       version: 1.84.0
-    mdast-util-mdx-jsx:
-      specifier: ^3.2.1
-      version: 3.2.2
-    mdast-util-mdxjs-esm:
-      specifier: ^2.0.1
-      version: 2.0.1
     oxfmt:
       specifier: ^0.80.0
       version: 0.80.0
     oxlint:
       specifier: ^1.95.0
       version: 1.95.0
-    pagefind:
-      specifier: ^1.6.0
-      version: 1.6.0
     react:
       specifier: ~19.3.1
       version: 19.3.1
     react-dom:
       specifier: ~19.3.1
       version: 19.3.1
-    react-server-dom-webpack:
-      specifier: ~19.3.1
-      version: 19.3.1
-    rehype-katex:
-      specifier: ^7.0.1
-      version: 7.0.1
-    rehype-slug:
-      specifier: ^6.0.0
-      version: 6.0.0
-    remark-definition-list:
-      specifier: ^2.0.1
-      version: 2.0.1
-    remark-frontmatter:
-      specifier: ^5.0.0
-      version: 5.0.0
-    remark-gfm:
-      specifier: ^4.0.1
-      version: 4.0.1
-    remark-math:
-      specifier: ^6.0.0
-      version: 6.0.0
-    remark-mdx-frontmatter:
-      specifier: ^6.0.0
-      version: 6.0.0
-    takumi-js:
-      specifier: ^2.20.0
-      version: 2.22.1
-    tinykeys:
-      specifier: ^4.0.1
-      version: 4.0.1
     typescript:
       specifier: ^7.0.2
       version: 7.0.2
-    unist-util-visit:
-      specifier: ^5.2.0
-      version: 5.2.0
-    vfile:
-      specifier: ^6.0.3
-      version: 6.0.3
-    vite:
-      specifier: ^8.3.8
-      version: 8.4.0
-    waku:
-      specifier: 1.0.0-rc.5
-      version: 1.0.0-rc.5
 
 overrides:
   katex: ^0.19.1
@@ -339,21 +258,9 @@ importers:
 
   docs:
     dependencies:
-      '@base-ui/react':
+      '@pinanek/docskit':
         specifier: 'catalog:'
-        version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fontsource-variable/hanken-grotesk':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource-variable/jetbrains-mono':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@react-spring/web':
-        specifier: 'catalog:'
-        version: 10.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      katex:
-        specifier: ^0.19.1
-        version: 0.19.1
+        version: 0.2.2(csstype@3.2.4)(rollup@4.69.0)(supports-color@8.1.1)(terser@5.51.4)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))
       lucide-react:
         specifier: 'catalog:'
         version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
@@ -363,91 +270,16 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      react-server-dom-webpack:
-        specifier: 'catalog:'
-        version: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))
-      tinykeys:
-        specifier: 'catalog:'
-        version: 4.0.1
-      waku:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)))(react@19.3.1)(terser@5.51.4)(yaml@2.9.1)
     devDependencies:
-      '@comfit/rehype':
-        specifier: ^0.1.2
-        version: 0.1.2
-      '@mdx-js/rollup':
-        specifier: 'catalog:'
-        version: 3.1.1(rollup@4.69.0)(supports-color@8.1.1)
-      '@types/hast':
-        specifier: 'catalog:'
-        version: 3.0.5
-      '@types/mdx':
-        specifier: 'catalog:'
-        version: 2.0.14
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
-      estree-util-value-to-estree:
-        specifier: 'catalog:'
-        version: 3.5.0
-      hast-util-to-string:
-        specifier: 'catalog:'
-        version: 3.0.1
-      lightningcss:
-        specifier: 'catalog:'
-        version: 1.33.0
-      mdast-util-mdx-jsx:
-        specifier: 'catalog:'
-        version: 3.2.2(supports-color@8.1.1)
-      mdast-util-mdxjs-esm:
-        specifier: 'catalog:'
-        version: 2.0.1(supports-color@8.1.1)
-      pagefind:
-        specifier: 'catalog:'
-        version: 1.6.0
-      rehype-katex:
-        specifier: 'catalog:'
-        version: 7.0.1
-      rehype-slug:
-        specifier: 'catalog:'
-        version: 6.0.0
-      remark-definition-list:
-        specifier: 'catalog:'
-        version: 2.0.1(supports-color@8.1.1)
-      remark-frontmatter:
-        specifier: 'catalog:'
-        version: 5.0.0(supports-color@8.1.1)
-      remark-gfm:
-        specifier: 'catalog:'
-        version: 4.0.1(supports-color@8.1.1)
-      remark-math:
-        specifier: 'catalog:'
-        version: 6.0.0(supports-color@8.1.1)
-      remark-mdx-frontmatter:
-        specifier: 'catalog:'
-        version: 6.0.0
-      takumi-js:
-        specifier: 'catalog:'
-        version: 2.22.1(csstype@3.2.4)(react@19.3.1)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
-      unist-util-visit:
-        specifier: 'catalog:'
-        version: 5.2.0
-      vfile:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.0(@types/node@26.6.11)(terser@5.51.4)(yaml@2.9.1)
 
 packages:
 
@@ -873,6 +705,11 @@ packages:
     resolution: {integrity: sha512-cUA2+yXfbymdJllyMjY5YTBwuOgh0/H53Pn5fYKjDnDjk154Ft4U5RVj3TenWySPL/jG6zJfARUWSlyUyXHlZw==}
     cpu: [x64]
     os: [win32]
+
+  '@pinanek/docskit@0.2.2':
+    resolution: {integrity: sha512-FSYKUkBzCVPPKIjlZtE6flcvrpYzsUuOHhC8Sj+pTLvnpSZOV9dUQplt04I5ZWv5KNlFgcP1OwUncHQkAbYJjg==}
+    engines: {node: '>=22.13'}
+    hasBin: true
 
   '@react-spring/animated@10.1.2':
     resolution: {integrity: sha512-yAsQ/bbp6+vko7WNCI1M00c6KLE9XKTGCrgRhQqS4JcK3oF5qBV4rHYrQEprvEvYXxt+1H5FsLS2eVValEPfFw==}
@@ -2842,6 +2679,67 @@ snapshots:
 
   '@pagefind/windows-x64@1.6.0':
     optional: true
+
+  '@pinanek/docskit@0.2.2(csstype@3.2.4)(rollup@4.69.0)(supports-color@8.1.1)(terser@5.51.4)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))':
+    dependencies:
+      '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@comfit/rehype': 0.1.2
+      '@fontsource-variable/hanken-grotesk': 5.3.0
+      '@fontsource-variable/jetbrains-mono': 5.3.0
+      '@mdx-js/rollup': 3.1.1(rollup@4.69.0)(supports-color@8.1.1)
+      '@react-spring/web': 10.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/mdx': 2.0.14
+      '@types/node': 26.6.11
+      '@types/react': 19.3.3
+      '@types/react-dom': 19.3.0(@types/react@19.3.3)
+      estree-util-value-to-estree: 3.5.0
+      hast-util-to-string: 3.0.1
+      katex: 0.19.1
+      lightningcss: 1.33.0
+      lucide-react: 1.84.0(@types/react@19.3.3)(react@19.3.1)
+      pagefind: 1.6.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-server-dom-webpack: 19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))
+      rehype-katex: 7.0.1
+      rehype-slug: 6.0.0
+      remark-definition-list: 2.0.1(supports-color@8.1.1)
+      remark-frontmatter: 5.0.0(supports-color@8.1.1)
+      remark-gfm: 4.0.1(supports-color@8.1.1)
+      remark-math: 6.0.0(supports-color@8.1.1)
+      remark-mdx: 3.1.1(supports-color@8.1.1)
+      remark-mdx-frontmatter: 6.0.0
+      remark-parse: 11.0.0(supports-color@8.1.1)
+      remark-stringify: 11.0.0
+      takumi-js: 2.22.1(csstype@3.2.4)(react@19.3.1)
+      tinykeys: 4.0.1
+      typescript: 7.0.2
+      unified: 11.0.5
+      unist-util-visit: 5.2.0
+      vite: 8.4.0(@types/node@26.6.11)(terser@5.51.4)(yaml@2.9.1)
+      waku: 1.0.0-rc.5(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34)))(react@19.3.1)(terser@5.51.4)(yaml@2.9.1)
+      yaml: 2.9.1
+    transitivePeerDependencies:
+      - '@date-fns/tz'
+      - '@rolldown/plugin-babel'
+      - '@vitejs/devtools'
+      - babel-plugin-react-compiler
+      - csstype
+      - date-fns
+      - esbuild
+      - jiti
+      - less
+      - oxc-transform-react
+      - preact
+      - rollup
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - supports-color
+      - terser
+      - tsx
+      - webpack
 
   '@react-spring/animated@10.1.2(react@19.3.1)':
     dependencies:

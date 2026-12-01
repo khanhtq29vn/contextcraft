@@ -1,5 +1,3 @@
-@import "../styles/media.css";
-
 .page {
   max-inline-size: 72rem;
   margin-inline: auto;
@@ -90,7 +88,7 @@
   border-radius: var(--radius-xs);
 }
 
-@media (--viewport-sm) {
+@media (width >= 40rem) {
   .page {
     padding-inline: 2rem;
   }

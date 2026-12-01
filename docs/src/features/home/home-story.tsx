@@ -1,11 +1,12 @@
 "use client";
 
-import { CodeBlock } from "#/mdx/code-block";
-import { CodeTab, CodeTabs } from "#/mdx/code-tabs";
+import { components } from "@pinanek/docskit/mdx";
 import { FileCode2, FileText, Network } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import sample from "./sample.json";
 import styles from "./repository-story.module.css";
+
+const { pre: CodeBlock, CodeTab, CodeTabs } = components;
 
 const chapters = [
   {

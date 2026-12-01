@@ -119,7 +119,8 @@ pnpm check
 pnpm build
 ```
 
-The build refreshes Python API Markdown with griffe2md in a separate docs-only
+The Docskit build writes the static site to `docs/dist/`. It refreshes Python API
+Markdown with griffe2md in a separate docs-only
 Python environment, copies the canonical assets from `logos/`, and builds the
 search index. Edit authored content in `docs/content/` and Python docstrings for
 the generated API pages. See [docs/README.md](docs/README.md) for the source layout.

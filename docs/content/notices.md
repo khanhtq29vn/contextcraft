@@ -11,10 +11,15 @@ The site bundles Hanken Grotesk and JetBrains Mono through Fontsource. Their
 licenses are included with the site: [Hanken Grotesk](/licenses/hanken-grotesk.txt)
 and [JetBrains Mono](/licenses/jetbrains-mono.txt).
 
+## Docskit
+
+[Docskit](https://github.com/pinanek/docskit) supplies the documentation layout,
+shared components, Markdown pipeline, search, fonts, themes, and social images.
+It is distributed under the [MIT License](/licenses/docskit.txt).
+
 ## Comfit
 
-The documentation styles, shared components, Markdown transforms, and Python API
-generation approach come from [Comfit](https://github.com/pinanek/comfit),
+The original documentation UI and Python API generation approach came from [Comfit](https://github.com/pinanek/comfit),
 which is distributed under the MIT License.
 
 MIT License

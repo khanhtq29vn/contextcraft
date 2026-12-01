@@ -5,49 +5,20 @@
   "type": "module",
   "scripts": {
     "prepare-content": "node prepare.mjs",
-    "dev": "node prepare.mjs && waku dev",
-    "build": "node prepare.mjs && waku build && pagefind --site dist/public --glob '{docs,api-references}/**/*.html'",
-    "check": "node prepare.mjs && waku router typegen && tsc --noEmit",
-    "start": "waku start"
+    "dev": "node prepare.mjs && docskit dev",
+    "build": "node prepare.mjs && docskit build",
+    "check": "node prepare.mjs && docskit check",
+    "start": "docskit preview"
   },
   "dependencies": {
-    "@base-ui/react": "catalog:",
-    "@fontsource-variable/hanken-grotesk": "catalog:",
-    "@fontsource-variable/jetbrains-mono": "catalog:",
-    "react": "catalog:",
-    "react-dom": "catalog:",
-    "react-server-dom-webpack": "catalog:",
-    "waku": "catalog:",
-    "@react-spring/web": "catalog:",
+    "@pinanek/docskit": "catalog:",
     "lucide-react": "catalog:",
-    "tinykeys": "catalog:",
-    "katex": "catalog:"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@comfit/rehype": "^0.1.2",
-    "@mdx-js/rollup": "catalog:",
-    "@types/hast": "catalog:",
-    "@types/mdx": "catalog:",
-    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "estree-util-value-to-estree": "catalog:",
-    "hast-util-to-string": "catalog:",
-    "mdast-util-mdx-jsx": "catalog:",
-    "mdast-util-mdxjs-esm": "catalog:",
-    "pagefind": "catalog:",
-    "rehype-slug": "catalog:",
-    "remark-frontmatter": "catalog:",
-    "remark-gfm": "catalog:",
-    "remark-mdx-frontmatter": "catalog:",
-    "typescript": "catalog:",
-    "unist-util-visit": "catalog:",
-    "vfile": "catalog:",
-    "vite": "catalog:",
-    "rehype-katex": "catalog:",
-    "remark-definition-list": "catalog:",
-    "remark-math": "catalog:",
-    "lightningcss": "catalog:",
-    "takumi-js": "catalog:"
+    "typescript": "catalog:"
   }
 }

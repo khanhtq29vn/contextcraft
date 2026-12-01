@@ -1,6 +1,6 @@
-import api from "../../../content/api-references/manifest.json";
-export type Group = { label: string; items: Item[] };
-export type Item = { label: string; href: string } | Group;
+import api from "./content/api-references/manifest.json";
+import type { Group } from "@pinanek/docskit";
+
 export const sections: Group[] = [
   {
     label: "Start here",

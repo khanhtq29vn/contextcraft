@@ -14,9 +14,7 @@
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
-    "jsx": "react-jsx",
-    "types": ["vite/client", "node"],
-    "paths": { "#/*": ["./src/*"] }
+    "jsx": "react-jsx"
   },
-  "include": ["src", "plugins", "waku.config.ts"]
+  "exclude": ["node_modules", "dist", ".docskit"]
 }
