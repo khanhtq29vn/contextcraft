@@ -25,10 +25,14 @@ jobs:
         include:
           - os: ubuntu-24.04
             python: "3.10"
+            zig-args: -Dcpu=baseline
           - os: macos-15
             python: "3.14"
+            # Match the Python wheel's macOS deployment target.
+            zig-args: -Dcpu=baseline -Dtarget=aarch64-macos.13.0
           - os: windows-2025
             python: "3.14"
+            zig-args: -Dcpu=baseline
     steps:
       - uses: actions/checkout@v7
       - uses: mlugg/setup-zig@v2
@@ -68,13 +72,11 @@ jobs:
         if: runner.os == 'Linux'
         run: uv run --locked --no-sync prek run --all-files
       - name: Run Zig tests (Debug)
-        run: zig build test
-      - name: Run Zig tests (ReleaseSafe)
-        run: zig build test -Doptimize=ReleaseSafe
-      - name: Run C ABI boundaries and seeded fuzz checks
-        run: zig build abi-test -Doptimize=ReleaseSafe
+        run: zig build test ${{ matrix.zig-args }}
+      - name: Run Zig tests and C ABI fuzz checks (ReleaseSafe)
+        run: zig build test abi-test -Doptimize=ReleaseSafe ${{ matrix.zig-args }}
       - name: Build release CLI
-        run: zig build cli -Doptimize=ReleaseFast -Dcpu=baseline
+        run: zig build cli -Doptimize=ReleaseFast ${{ matrix.zig-args }}
       - name: Run Python and CLI integration tests
         run: uv run --locked --no-sync pytest
       - name: Check native and packaged commands
@@ -85,12 +87,16 @@ jobs:
           uv run --locked --no-sync contextcraft --version
           uv run --locked --no-sync python -m contextcraft --help
       - name: Build source distribution and its wheel
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           uv build --package contextcraft-ai --sdist
           for archive in dist/*.tar.gz; do
             uv build "$archive" --wheel --out-dir dist
           done
+      - name: Build wheel from checkout
+        if: runner.os != 'Linux'
+        run: uv build --package contextcraft-ai --wheel
       - name: Check installed wheel
         shell: bash
         run: |
