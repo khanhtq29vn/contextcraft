@@ -38,7 +38,7 @@ jobs:
           # setup-zig clears the entire cache above this limit. Build variants exceed 4 GiB.
           cache-size-limit: 8192
       - name: Cache Zig package downloads
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: zig-pkg
           key: zig-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build.zig.zon', 'pkg/quicktok/build.zig.zon') }}
