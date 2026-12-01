@@ -1,6 +1,6 @@
 [project]
 name = "contextcraft-ai"
-version = "0.4.0"
+version = "0.5.0"
 description = "AST-Aware, Personalized-PageRank-Ranked, Token-Budgeted Codebase Compressor for LLMs"
 readme = "README.md"
 requires-python = ">=3.10"

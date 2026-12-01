@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.5.0](https://github.com/khanhtq29vn/contextcraft/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* replace Rust implementation with Zig and Python bindings ([#48](https://github.com/khanhtq29vn/contextcraft/issues/48))
+
+### Features
+
+* **languages:** support Dart, PowerShell, Astro, and Nix ([e563bca](https://github.com/khanhtq29vn/contextcraft/commit/e563bca17bcd90bfef236646f8620571a4528438))
+
+
+### Bug Fixes
+
+* **build:** correct pinned grammar archive hashes ([2689886](https://github.com/khanhtq29vn/contextcraft/commit/26898865fd21d8b4e47b334bf1f52d719ce780b6))
+* **deps:** enforce patched KaTeX across the dependency graph ([98082a4](https://github.com/khanhtq29vn/contextcraft/commit/98082a4c0d0ff72812dc84dc6ae2c14ec36d1e78))
+* **docs:** use trailing slashes for internal page links ([f384d66](https://github.com/khanhtq29vn/contextcraft/commit/f384d667bcda4639f4eb2f9e4899a0ec1db91e0f))
+
+
+### Performance Improvements
+
+* **ci:** align native targets and reuse checkout wheel builds ([a4d032a](https://github.com/khanhtq29vn/contextcraft/commit/a4d032a44d2272d9dbba06e73b7e9dc97e15213d))
+
+
+### Code Refactoring
+
+* replace Rust implementation with Zig and Python bindings ([#48](https://github.com/khanhtq29vn/contextcraft/issues/48)) ([fef99ee](https://github.com/khanhtq29vn/contextcraft/commit/fef99eec4ce08829d144e5c4727dc2299eea3307))
+
 ## [0.4.0](https://github.com/khanhtq29vn/contextcraft/compare/v0.3.2...v0.4.0) (2026-11-01)
 
 
