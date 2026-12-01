@@ -41,7 +41,10 @@ and push hooks run the native and Python tests. CI checks Linux, macOS, and Wind
 
 Native unit suites use sibling `_test.zig` files collected by `src/root_test.zig`.
 Shared fixtures and native integration suites live in `tests/`, with Python and
-CLI checks in `python/tests/`. Add new suites to the appropriate test entry point.
+CLI checks in `python/tests/`. The shared `tests/fixtures/languages.json` corpus
+covers every public language across native, SDK, and CLI checks. Add a case there
+when registering a language, including supporting manifests and expected local
+dependencies. Add new suites to the appropriate test entry point.
 `just test` runs both native and Python tests. Use `just test-zig` or
 `just test-python` to run one group. CI also runs native tests in ReleaseSafe.
 

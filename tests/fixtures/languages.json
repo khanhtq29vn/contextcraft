@@ -1,0 +1,507 @@
+[
+  {
+    "language": "zig",
+    "path": "zig/main.zig",
+    "source": "const helper = @import(\"helper.zig\");\npub fn greet() u32 { return helper.value; }\n",
+    "files": [
+      {
+        "path": "zig/helper.zig",
+        "source": "pub const value = 42;\n"
+      }
+    ],
+    "dependencies": ["zig/helper.zig"]
+  },
+  {
+    "language": "c",
+    "path": "c/main.c",
+    "source": "#include \"helper.h\"\nint greet(void) { return VALUE; }\n",
+    "files": [
+      {
+        "path": "c/helper.h",
+        "source": "#define VALUE 42\n"
+      }
+    ],
+    "dependencies": ["c/helper.h"]
+  },
+  {
+    "language": "cpp",
+    "path": "cpp/main.cpp",
+    "source": "#include \"helper.hpp\"\nclass Greeting { public: int value() { return VALUE; } };\n",
+    "files": [
+      {
+        "path": "cpp/helper.hpp",
+        "source": "constexpr int VALUE = 42;\n"
+      }
+    ],
+    "dependencies": ["cpp/helper.hpp"]
+  },
+  {
+    "language": "rust",
+    "path": "rust/main.rs",
+    "source": "mod helper;\npub fn greet() -> u32 { helper::value() }\n",
+    "files": [
+      {
+        "path": "rust/helper.rs",
+        "source": "pub fn value() -> u32 { 42 }\n"
+      },
+      {
+        "path": "rust/Cargo.toml",
+        "source": "[package]\nname = \"greeting\"\nversion = \"0.1.0\"\n[lib]\npath = \"main.rs\"\n"
+      }
+    ],
+    "dependencies": ["rust/helper.rs"]
+  },
+  {
+    "language": "swift",
+    "path": "swift/Main.swift",
+    "source": "public struct Greeting { public func greet() -> String { \"hello\" } }\n",
+    "files": [],
+    "dependencies": []
+  },
+  {
+    "language": "go",
+    "path": "go/main.go",
+    "source": "package main\nimport \"example.test/demo/helper\"\nfunc greet() string { return helper.Value() }\n",
+    "files": [
+      {
+        "path": "go/go.mod",
+        "source": "module example.test/demo\n\ngo 1.24\n"
+      },
+      {
+        "path": "go/helper/helper.go",
+        "source": "package helper\nfunc Value() string { return \"hello\" }\n"
+      }
+    ],
+    "dependencies": ["go/helper/helper.go"]
+  },
+  {
+    "language": "html",
+    "path": "html/main.html",
+    "source": "<!doctype html>\n<h1>Hello</h1><script src=\"./helper.js\"></script>\n",
+    "files": [
+      {
+        "path": "html/helper.js",
+        "source": "export const value = 42;\n"
+      }
+    ],
+    "dependencies": ["html/helper.js"]
+  },
+  {
+    "language": "json",
+    "path": "json/main.json",
+    "source": "{\"$ref\":\"./helper.json\", \"title\":\"Greeting\"}\n",
+    "files": [
+      {
+        "path": "json/helper.json",
+        "source": "{\"type\":\"string\"}\n"
+      }
+    ],
+    "dependencies": ["json/helper.json"]
+  },
+  {
+    "language": "javascript",
+    "path": "javascript/main.js",
+    "source": "import { value } from \"./helper.js\";\nexport function greet() { return value; }\n",
+    "files": [
+      {
+        "path": "javascript/helper.js",
+        "source": "export const value = 42;\n"
+      }
+    ],
+    "dependencies": ["javascript/helper.js"]
+  },
+  {
+    "language": "markdown",
+    "path": "markdown/main.md",
+    "source": "# Greeting\n\nSee [helper](helper.md).\n",
+    "files": [
+      {
+        "path": "markdown/helper.md",
+        "source": "# Helper\n"
+      }
+    ],
+    "dependencies": ["markdown/helper.md"]
+  },
+  {
+    "language": "python",
+    "path": "python/main.py",
+    "source": "from helper import value\n\ndef greet():\n    return value\n",
+    "files": [
+      {
+        "path": "python/helper.py",
+        "source": "value = 42\n"
+      },
+      {
+        "path": "python/pyproject.toml",
+        "source": "[project]\nname = \"greeting\"\nversion = \"0.1.0\"\n"
+      }
+    ],
+    "dependencies": ["python/helper.py"]
+  },
+  {
+    "language": "elixir",
+    "path": "elixir/main.ex",
+    "source": "defmodule Greeting do\n  alias Helper\n  def greet(), do: Helper.value()\nend\n",
+    "files": [
+      {
+        "path": "elixir/helper.ex",
+        "source": "defmodule Helper do\n  def value(), do: 42\nend\n"
+      }
+    ],
+    "dependencies": ["elixir/helper.ex"]
+  },
+  {
+    "language": "kotlin",
+    "path": "kotlin/Main.kt",
+    "source": "import greeting.Helper\nfun greet(): Int = Helper.value()\n",
+    "files": [
+      {
+        "path": "kotlin/Helper.kt",
+        "source": "package greeting\nobject Helper { fun value(): Int = 42 }\n"
+      }
+    ],
+    "dependencies": ["kotlin/Helper.kt"]
+  },
+  {
+    "language": "vue",
+    "path": "vue/Main.vue",
+    "source": "<template><h1>Hello</h1></template>\n<script>import { value } from \"./helper.js\"; export default { value };</script>\n",
+    "files": [
+      {
+        "path": "vue/helper.js",
+        "source": "export const value = 42;\n"
+      }
+    ],
+    "dependencies": ["vue/helper.js"]
+  },
+  {
+    "language": "svelte",
+    "path": "svelte/Main.svelte",
+    "source": "<script>import { value } from \"./helper.js\";</script>\n<h1>{value}</h1>\n",
+    "files": [
+      {
+        "path": "svelte/helper.js",
+        "source": "export const value = 42;\n"
+      }
+    ],
+    "dependencies": ["svelte/helper.js"]
+  },
+  {
+    "language": "typescript",
+    "path": "typescript/main.ts",
+    "source": "import { value } from \"./helper\";\nexport function greet(): number { return value; }\n",
+    "files": [
+      {
+        "path": "typescript/helper.ts",
+        "source": "export const value: number = 42;\n"
+      }
+    ],
+    "dependencies": ["typescript/helper.ts"]
+  },
+  {
+    "language": "tsx",
+    "path": "tsx/main.tsx",
+    "source": "import { value } from \"./helper\";\nexport function Greeting() { return <h1>{value}</h1>; }\n",
+    "files": [
+      {
+        "path": "tsx/helper.ts",
+        "source": "export const value = 42;\n"
+      }
+    ],
+    "dependencies": ["tsx/helper.ts"]
+  },
+  {
+    "language": "toml",
+    "path": "toml/main.toml",
+    "source": "[greeting]\nmessage = \"hello\"\n",
+    "files": [],
+    "dependencies": []
+  },
+  {
+    "language": "yaml",
+    "path": "yaml/main.yaml",
+    "source": "greeting:\n  message: hello\n",
+    "files": [],
+    "dependencies": []
+  },
+  {
+    "language": "bash",
+    "path": "bash/main.sh",
+    "source": "source ./helper.sh\ngreet() { printf \"%s\" \"$message\"; }\n",
+    "files": [
+      {
+        "path": "bash/helper.sh",
+        "source": "message=hello\n"
+      }
+    ],
+    "dependencies": ["bash/helper.sh"]
+  },
+  {
+    "language": "csharp",
+    "path": "csharp/Main.cs",
+    "source": "using Greeting;\nclass Main { public int Value() { return Helper.Value(); } }\n",
+    "files": [
+      {
+        "path": "csharp/Helper.cs",
+        "source": "namespace Greeting { public class Helper { public static int Value() { return 42; } } }\n"
+      }
+    ],
+    "dependencies": ["csharp/Helper.cs"]
+  },
+  {
+    "language": "lua",
+    "path": "lua/main.lua",
+    "source": "local helper = require(\"helper\")\nfunction greet() return helper.value end\n",
+    "files": [
+      {
+        "path": "lua/helper.lua",
+        "source": "return { value = 42 }\n"
+      }
+    ],
+    "dependencies": ["lua/helper.lua"]
+  },
+  {
+    "language": "ruby",
+    "path": "ruby/main.rb",
+    "source": "require_relative \"helper\"\nclass Greeting\n  def value\n    42\n  end\nend\n",
+    "files": [
+      {
+        "path": "ruby/helper.rb",
+        "source": "class Helper\nend\n"
+      }
+    ],
+    "dependencies": ["ruby/helper.rb"]
+  },
+  {
+    "language": "scala",
+    "path": "scala/Main.scala",
+    "source": "import greeting.Helper\nobject Main { def value: Int = Helper.value }\n",
+    "files": [
+      {
+        "path": "scala/Helper.scala",
+        "source": "package greeting\nobject Helper { def value: Int = 42 }\n"
+      }
+    ],
+    "dependencies": ["scala/Helper.scala"]
+  },
+  {
+    "language": "graphql",
+    "path": "graphql/main.graphql",
+    "source": "# import \"./helper.graphql\"\nquery Greeting { ...GreetingFields }\n",
+    "files": [
+      {
+        "path": "graphql/helper.graphql",
+        "source": "fragment GreetingFields on Query { greeting }\n"
+      }
+    ],
+    "dependencies": ["graphql/helper.graphql"]
+  },
+  {
+    "language": "hcl",
+    "path": "hcl/main.tf",
+    "source": "module \"helper\" { source = \"./helper\" }\n",
+    "files": [
+      {
+        "path": "hcl/helper/main.tf",
+        "source": "variable \"message\" { default = \"hello\" }\n"
+      }
+    ],
+    "dependencies": ["hcl/helper/main.tf"]
+  },
+  {
+    "language": "dockerfile",
+    "path": "Dockerfile",
+    "source": "FROM scratch\nCOPY helper.txt /helper.txt\n",
+    "files": [
+      {
+        "path": "helper.txt",
+        "source": "hello\n"
+      }
+    ],
+    "dependencies": ["helper.txt"]
+  },
+  {
+    "language": "make",
+    "path": "make/Makefile",
+    "source": "include helper.mk\nhello:\n\t@echo hello\n",
+    "files": [
+      {
+        "path": "make/helper.mk",
+        "source": "MESSAGE = hello\n"
+      }
+    ],
+    "dependencies": ["make/helper.mk"]
+  },
+  {
+    "language": "just",
+    "path": "just/justfile",
+    "source": "import \"helper.just\"\nhello:\n    echo hello\n",
+    "files": [
+      {
+        "path": "just/helper.just",
+        "source": "helper:\n    echo helper\n"
+      }
+    ],
+    "dependencies": ["just/helper.just"]
+  },
+  {
+    "language": "rst",
+    "path": "rst/main.rst",
+    "source": "Greeting\n========\n\n.. include:: helper.rst\n",
+    "files": [
+      {
+        "path": "rst/helper.rst",
+        "source": "Helper\n======\n"
+      }
+    ],
+    "dependencies": ["rst/helper.rst"]
+  },
+  {
+    "language": "css",
+    "path": "css/main.css",
+    "source": "@import \"./helper.css\";\nh1 { color: red; }\n",
+    "files": [
+      {
+        "path": "css/helper.css",
+        "source": "body { color: blue; }\n"
+      }
+    ],
+    "dependencies": ["css/helper.css"]
+  },
+  {
+    "language": "scss",
+    "path": "scss/main.scss",
+    "source": "@use \"./helper\";\nh1 { color: helper.$color; }\n",
+    "files": [
+      {
+        "path": "scss/_helper.scss",
+        "source": "$color: red;\n"
+      }
+    ],
+    "dependencies": ["scss/_helper.scss"]
+  },
+  {
+    "language": "protobuf",
+    "path": "protobuf/main.proto",
+    "source": "syntax = \"proto3\";\nimport \"helper.proto\";\nmessage Greeting { Helper value = 1; }\n",
+    "files": [
+      {
+        "path": "protobuf/helper.proto",
+        "source": "syntax = \"proto3\";\nmessage Helper { string value = 1; }\n"
+      }
+    ],
+    "dependencies": ["protobuf/helper.proto"]
+  },
+  {
+    "language": "cmake",
+    "path": "cmake/CMakeLists.txt",
+    "source": "cmake_minimum_required(VERSION 3.20)\nproject(Greeting)\ninclude(helper.cmake)\n",
+    "files": [
+      {
+        "path": "cmake/helper.cmake",
+        "source": "set(MESSAGE hello)\n"
+      }
+    ],
+    "dependencies": ["cmake/helper.cmake"]
+  },
+  {
+    "language": "sql",
+    "path": "sql/main.sql",
+    "source": "CREATE VIEW greeting AS SELECT value FROM helper;\n",
+    "files": [
+      {
+        "path": "sql/helper.sql",
+        "source": "CREATE TABLE helper (value INTEGER);\n"
+      }
+    ],
+    "dependencies": ["sql/helper.sql"]
+  },
+  {
+    "language": "java",
+    "path": "java/Main.java",
+    "source": "import greeting.Helper;\nclass Main { int value() { return Helper.value(); } }\n",
+    "files": [
+      {
+        "path": "java/greeting/Helper.java",
+        "source": "package greeting;\npublic class Helper { public static int value() { return 42; } }\n"
+      }
+    ],
+    "dependencies": ["java/greeting/Helper.java"]
+  },
+  {
+    "language": "php",
+    "path": "php/main.php",
+    "source": "<?php\nrequire_once __DIR__ . '/helper.php';\nfunction greet() { return 42; }\n",
+    "files": [
+      {
+        "path": "php/helper.php",
+        "source": "<?php\nfunction helper() { return 42; }\n"
+      }
+    ],
+    "dependencies": ["php/helper.php"]
+  },
+  {
+    "language": "r",
+    "path": "r/main.R",
+    "source": "source(\"helper.R\")\ngreet <- function() { value }\n",
+    "files": [
+      {
+        "path": "r/helper.R",
+        "source": "value <- 42\n"
+      }
+    ],
+    "dependencies": ["r/helper.R"]
+  },
+  {
+    "language": "dart",
+    "path": "dart/lib/main.dart",
+    "source": "import 'package:demo/helper.dart';\nString greet() => value;\n",
+    "files": [
+      {
+        "path": "dart/pubspec.yaml",
+        "source": "name: demo\n"
+      },
+      {
+        "path": "dart/lib/helper.dart",
+        "source": "const value = 'hello';\n"
+      }
+    ],
+    "dependencies": ["dart/lib/helper.dart"]
+  },
+  {
+    "language": "powershell",
+    "path": "powershell/main.ps1",
+    "source": ". \"$PSScriptRoot/helper.ps1\"\nfunction Get-Greeting { 'hello' }\n",
+    "files": [
+      {
+        "path": "powershell/helper.ps1",
+        "source": "function Get-Helper { 'helper' }\n"
+      }
+    ],
+    "dependencies": ["powershell/helper.ps1"]
+  },
+  {
+    "language": "astro",
+    "path": "astro/Main.astro",
+    "source": "---\nimport Card from './Card.astro';\nconst message: string = 'hello';\n---\n<Card>{message}</Card>\n",
+    "files": [
+      {
+        "path": "astro/Card.astro",
+        "source": "<section><slot /></section>\n"
+      }
+    ],
+    "dependencies": ["astro/Card.astro"]
+  },
+  {
+    "language": "nix",
+    "path": "nix/default.nix",
+    "source": "{ helper = import ./helper.nix; greeting = name: name; }\n",
+    "files": [
+      {
+        "path": "nix/helper.nix",
+        "source": "{ value = 42; }\n"
+      }
+    ],
+    "dependencies": ["nix/helper.nix"]
+  }
+]

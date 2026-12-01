@@ -1,5 +1,6 @@
 const std = @import("std");
 const cc = @import("contextcraft");
+const fixtures = @import("language_fixtures");
 
 test "every registered grammar accepts its extraction queries" {
     var parser = try cc.analysis.Parser.init();
@@ -10,33 +11,27 @@ test "every registered grammar accepts its extraction queries" {
     }
 }
 
+test "fixture corpus covers every public language exactly once" {
+    const parsed = try fixtures.parse(std.testing.allocator);
+    defer parsed.deinit();
+    const languages = cc.analysis.languages;
+    var covered: [languages.descriptors.len]bool = @splat(false);
+
+    for (parsed.value) |fixture| {
+        const id = @backingInt(fixture.language);
+        try std.testing.expect(!covered[id]);
+        covered[id] = true;
+    }
+
+    for (languages.descriptors) |language| {
+        const public = language.extensions.len > 0 or language.filenames.len > 0;
+        try std.testing.expectEqual(public, covered[@backingInt(language.id)]);
+    }
+}
+
 test "language fixtures expose declarations and valid source spans" {
-    const Fixture = struct { language: cc.analysis.languages.Id, source: []const u8 };
-    const fixtures = [_]Fixture{
-        .{ .language = .dart, .source = @embedFile("fixtures/dart/lib/main.dart") },
-        .{ .language = .powershell, .source = @embedFile("fixtures/powershell/main.ps1") },
-        .{ .language = .astro, .source = @embedFile("fixtures/astro/Greeting.astro") },
-        .{ .language = .nix, .source = @embedFile("fixtures/nix/default.nix") },
-        .{ .language = .python, .source = @embedFile("fixtures/python/app/auth.py") },
-        .{ .language = .javascript, .source = @embedFile("fixtures/javascript/main.js") },
-        .{ .language = .typescript, .source = @embedFile("fixtures/typescript/main.ts") },
-        .{ .language = .rust, .source = @embedFile("fixtures/rust/src/lib.rs") },
-        .{ .language = .c, .source = @embedFile("fixtures/c/main.c") },
-        .{ .language = .cpp, .source = @embedFile("fixtures/cpp/main.cpp") },
-        .{ .language = .scala, .source = @embedFile("fixtures/scala/app/Main.scala") },
-        .{ .language = .csharp, .source = @embedFile("fixtures/csharp/app/Main.cs") },
-        .{ .language = .css, .source = @embedFile("fixtures/css/main.css") },
-        .{ .language = .scss, .source = @embedFile("fixtures/scss/main.scss") },
-        .{ .language = .vue, .source = @embedFile("fixtures/vue/Greeting.vue") },
-        .{ .language = .svelte, .source = @embedFile("fixtures/svelte/Greeting.svelte") },
-        .{ .language = .go, .source = @embedFile("fixtures/go/greeting.go") },
-        .{ .language = .java, .source = @embedFile("fixtures/java/Greeting.java") },
-        .{ .language = .ruby, .source = @embedFile("fixtures/ruby/greeting.rb") },
-        .{ .language = .php, .source = @embedFile("fixtures/php/greeting.php") },
-        .{ .language = .kotlin, .source = @embedFile("fixtures/kotlin/Greeting.kt") },
-        .{ .language = .swift, .source = @embedFile("fixtures/swift/Greeting.swift") },
-        .{ .language = .zig, .source = @embedFile("fixtures/zig/greeting.zig") },
-    };
+    const parsed = try fixtures.parse(std.testing.allocator);
+    defer parsed.deinit();
     var parser = try cc.analysis.Parser.init();
     defer parser.deinit();
     var storage = std.heap.ArenaAllocator.init(std.testing.allocator);
@@ -44,9 +39,9 @@ test "language fixtures expose declarations and valid source spans" {
     var scratch = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer scratch.deinit();
 
-    for (fixtures) |fixture| {
-        const result = try parser.analyze(storage.allocator(), scratch.allocator(), fixture.language, fixture.source);
+    for (parsed.value) |fixture| {
         errdefer std.debug.print("language fixture: {s}\n", .{@tagName(fixture.language)});
+        const result = try parser.analyze(storage.allocator(), scratch.allocator(), fixture.language, fixture.source);
         try std.testing.expect(!result.outline.has_syntax_errors);
         try std.testing.expect(result.outline.signatures.len > 0);
 
@@ -134,13 +129,34 @@ test "Nix literal paths and directory imports resolve without evaluating search 
 
 test "filename and shebang detection identifies languages" {
     const languages = cc.analysis.languages;
-    try std.testing.expectEqual(languages.Id.dart, languages.detect("lib/main.dart").?);
-    try std.testing.expectEqual(languages.Id.powershell, languages.detect("Module.psd1").?);
-    try std.testing.expectEqual(languages.Id.powershell, languages.detect("Module.psm1").?);
-    try std.testing.expectEqual(languages.Id.astro, languages.detect("Page.astro").?);
-    try std.testing.expectEqual(languages.Id.nix, languages.detect("flake.nix").?);
-    try std.testing.expectEqual(languages.Id.dart, languages.detectSource("script", "#!/usr/bin/env dart\n").?);
-    try std.testing.expectEqual(languages.Id.powershell, languages.detectSource("script", "#!/usr/bin/env pwsh\n").?);
+
+    for (languages.descriptors) |language| {
+        for (language.extensions) |extension| {
+            var buffer: [128]u8 = undefined;
+            const path = try std.fmt.bufPrint(&buffer, "example{s}", .{extension});
+            try std.testing.expectEqual(language.id, languages.detect(path).?);
+        }
+
+        for (language.filenames) |filename| try std.testing.expectEqual(language.id, languages.detect(filename).?);
+    }
+
+    const Interpreter = struct { language: languages.Id, name: []const u8 };
+    for ([_]Interpreter{
+        .{ .language = .python, .name = "python3" },
+        .{ .language = .javascript, .name = "node" },
+        .{ .language = .bash, .name = "bash" },
+        .{ .language = .ruby, .name = "ruby" },
+        .{ .language = .elixir, .name = "elixir" },
+        .{ .language = .dart, .name = "dart" },
+        .{ .language = .powershell, .name = "pwsh" },
+        .{ .language = .r, .name = "Rscript" },
+        .{ .language = .lua, .name = "lua" },
+        .{ .language = .scala, .name = "scala" },
+    }) |interpreter| {
+        var buffer: [128]u8 = undefined;
+        const source = try std.fmt.bufPrint(&buffer, "#!/usr/bin/env {s}\n", .{interpreter.name});
+        try std.testing.expectEqual(interpreter.language, languages.detectSource("script", source).?);
+    }
 }
 
 test "Dart workspaces and overrides preserve package visibility" {
@@ -210,36 +226,43 @@ test "Nix flakes resolve local inputs and do not interpret arbitrary url strings
     try std.testing.expect(!edge(&analysis, 0, 3));
 }
 
-test "language outlines render all detail tiers with deterministic workers" {
-    const inputs: []const cc.Analysis.Input = &.{
-        .{ .path = "main.dart", .source = @embedFile("fixtures/dart/lib/main.dart") },
-        .{ .path = "main.ps1", .source = @embedFile("fixtures/powershell/main.ps1") },
-        .{ .path = "Greeting.astro", .source = @embedFile("fixtures/astro/Greeting.astro") },
-        .{ .path = "default.nix", .source = @embedFile("fixtures/nix/default.nix") },
-    };
+test "language resolution and rendering are deterministic across workers" {
+    const parsed = try fixtures.parse(std.testing.allocator);
+    defer parsed.deinit();
     var engine = try cc.Engine.init(std.testing.allocator);
     defer engine.deinit();
-    var serial = try engine.analyze(inputs, .{ .workers = 1 });
-    defer serial.deinit();
-    var parallel = try engine.analyze(inputs, .{ .workers = 3 });
-    defer parallel.deinit();
-    try std.testing.expectEqualSlices(cc.graph.Edge, serial.graph.edges, parallel.graph.edges);
-    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
-    defer arena.deinit();
-    const rendered = try cc.context.tiers.build(arena.allocator(), std.testing.allocator, parallel.files, .full);
 
-    for (rendered) |file| for (file.content) |content| {
-        try std.testing.expect(content != null);
-    };
+    for (parsed.value) |fixture| {
+        errdefer std.debug.print("language fixture: {s}\n", .{@tagName(fixture.language)});
+        const inputs = try fixture.inputs(std.testing.allocator);
+        defer std.testing.allocator.free(inputs);
+        var serial = try engine.analyze(inputs, .{ .workers = 1 });
+        defer serial.deinit();
+        var parallel = try engine.analyze(inputs, .{ .workers = 3 });
+        defer parallel.deinit();
+        try std.testing.expectEqual(fixture.language, serial.files[0].language.?);
+        try std.testing.expectEqualSlices(cc.graph.Edge, serial.graph.edges, parallel.graph.edges);
 
-    for ([_]cc.Config.Format{ .markdown, .json, .xml }) |format| {
-        const config: cc.Config = .{ .budget_tokens = 500, .output_format = format };
-        var first = try engine.generate(&serial, config);
-        defer first.deinit();
-        var second = try engine.generate(&parallel, config);
-        defer second.deinit();
-        try std.testing.expect(first.tokens <= config.budget_tokens);
-        try std.testing.expectEqualStrings(first.content, second.content);
+        for (fixture.dependencies) |dependency| {
+            const target = serial.index.get(dependency) orelse return error.MissingFixtureDependency;
+            try std.testing.expect(edge(&serial, 0, target));
+        }
+
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const rendered = try cc.context.tiers.build(arena.allocator(), std.testing.allocator, parallel.files, .full);
+
+        for (rendered[0].content) |content| try std.testing.expect(content != null);
+
+        for ([_]cc.Config.Format{ .markdown, .json, .xml }) |format| {
+            const config: cc.Config = .{ .budget_tokens = 500, .output_format = format };
+            var first = try engine.generate(&serial, config);
+            defer first.deinit();
+            var second = try engine.generate(&parallel, config);
+            defer second.deinit();
+            try std.testing.expect(first.tokens <= config.budget_tokens);
+            try std.testing.expectEqualStrings(first.content, second.content);
+        }
     }
 }
 

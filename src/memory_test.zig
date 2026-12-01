@@ -103,22 +103,21 @@ test "artifact destruction and scratch reuse wipe unredacted output" {
 }
 
 test "language analysis releases storage at every allocation failure" {
-    try std.testing.checkAllAllocationFailures(std.testing.allocator, analyzeLanguages, .{});
+    const fixtures = @import("language_fixtures");
+    const parsed = try fixtures.parse(std.testing.allocator);
+    defer parsed.deinit();
+
+    for (parsed.value) |fixture| {
+        errdefer std.debug.print("language fixture: {s}\n", .{@tagName(fixture.language)});
+        try std.testing.checkAllAllocationFailures(std.testing.allocator, analyzeLanguage, .{fixture});
+    }
 }
 
-fn analyzeLanguages(backing: std.mem.Allocator) !void {
+fn analyzeLanguage(backing: std.mem.Allocator, fixture: @import("language_fixtures").Case) !void {
     var engine = try cc.Engine.init(backing);
     defer engine.deinit();
-    var analysis = try engine.analyze(&.{
-        .{ .path = "pubspec.yaml", .source = "name: example\ndependencies:\n  helper:\n    path: helper\n" },
-        .{ .path = "lib/main.dart", .source = "import 'package:helper/helper.dart';\nString greet() => 'hello';\n" },
-        .{ .path = "helper/lib/helper.dart", .source = "const value = 1;" },
-        .{ .path = "Module.psd1", .source = "@{ RootModule = 'Module.psm1'; RequiredModules = @(@{ ModuleName = 'Other' }) }" },
-        .{ .path = "Module.psm1", .source = ". \"$PSScriptRoot/helper.ps1\"\nfunction Get-Greeting { 'hello' }" },
-        .{ .path = "Page.astro", .source = "---\nimport Card from './Card.astro';\n---\n<Card>{[1].map(item => <span>{item}</span>)}</Card>" },
-        .{ .path = "Card.astro", .source = "<slot />" },
-        .{ .path = "flake.nix", .source = "{ inputs.helper.url = \"path:./helper\"; outputs = { self }: {}; }" },
-        .{ .path = "helper/flake.nix", .source = "{ value = import ./other.nix; }" },
-    }, .{ .workers = 1 });
+    const inputs = try fixture.inputs(backing);
+    defer backing.free(inputs);
+    var analysis = try engine.analyze(inputs, .{ .workers = 1 });
     defer analysis.deinit();
 }

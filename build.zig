@@ -125,13 +125,23 @@ pub fn build(b: *std.Build) void {
     benchmark_run.addPassthruArgs();
     b.step("benchmark", "Measure scan, analysis, and context generation").dependOn(&benchmark_run.step);
 
+    const language_fixtures = b.createModule(.{
+        .root_source_file = b.path("tests/language_fixtures.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "contextcraft", .module = contextcraft }},
+    });
+
     const test_step = b.step("test", "Run native unit and integration tests");
     for ([_][]const u8{ "src/root_test.zig", "tests/root.zig" }) |root| {
         const tests = b.addTest(.{ .root_module = b.createModule(.{
             .root_source_file = b.path(root),
             .target = target,
             .optimize = optimize,
-            .imports = &.{.{ .name = "contextcraft", .module = contextcraft }},
+            .imports = &.{
+                .{ .name = "contextcraft", .module = contextcraft },
+                .{ .name = "language_fixtures", .module = language_fixtures },
+            },
         }) });
         test_step.dependOn(&b.addRunArtifact(tests).step);
     }

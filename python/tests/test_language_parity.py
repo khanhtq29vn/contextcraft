@@ -270,31 +270,20 @@ def test_missing_relative_python_import_does_not_guess_ancestor_packages():
 
 
 @pytest.mark.parametrize("workers", [1, 3])
-@pytest.mark.parametrize(
-    ("language", "importer", "dependencies"),
-    [
-        ("dart", "lib/main.dart", {"lib/message.dart", "lib/part.dart"}),
-        ("powershell", "main.ps1", {"helper.ps1", "Greeting.psd1"}),
-        (
-            "astro",
-            "Greeting.astro",
-            {"Card.astro", "message.ts", "client.ts", "theme.css", "logo.svg"},
-        ),
-        ("nix", "default.nix", {"helper.nix", "package/default.nix", "asset.txt"}),
-    ],
-)
-def test_fixture_dependencies_and_budgeted_outputs(language, importer, dependencies, workers):
+def test_fixture_dependencies_and_budgeted_outputs(language_case, language_inputs, workers):
     with (
         Engine(Config(analysis_workers=workers)) as engine,
-        engine.analyze_inputs(fixture_inputs(language)) as analysis,
+        engine.analyze_inputs(language_inputs) as analysis,
     ):
         metadata = analysis.metadata()
         names = {file.id: file.path for file in metadata.files}
-        main = next(file for file in metadata.files if file.path == importer)
-        assert main.language == language
+        main = metadata.files[0]
+        assert main.language == language_case["language"]
         assert not main.has_syntax_errors
         edges = {(names[edge.importer], names[edge.dependency]) for edge in metadata.edges}
-        assert {(importer, dependency) for dependency in dependencies} <= edges
+        assert {
+            (language_case["path"], dependency) for dependency in language_case["dependencies"]
+        } <= edges
         for output_format in ("markdown", "json", "xml"):
             artifact = engine.generate(
                 analysis, Config(budget_tokens=400, output_format=output_format)
@@ -303,21 +292,17 @@ def test_fixture_dependencies_and_budgeted_outputs(language, importer, dependenc
             assert artifact.content
 
 
-def test_explicit_language_overrides_and_markdown_fences():
+def test_explicit_language_overrides_and_markdown_fences(language_case):
+    language = language_case["language"]
+    source = language_case["source"]
     with Engine() as engine:
-        for language, source in [
-            ("dart", "String greet() => 'hello';\n"),
-            ("powershell", "function Get-Greeting { return 'hello' }\n"),
-            ("astro", "---\nconst name: string = 'world';\n---\n<h1>{name}</h1>\n"),
-            ("nix", '{ greeting = name: "Hello ${name}"; }\n'),
-        ]:
-            with engine.analyze_inputs([Input("source.custom", source, language)]) as analysis:
-                assert analysis.metadata().files[0].language == language
-                assert not analysis.metadata().files[0].has_syntax_errors
-            with engine.analyze_inputs(
-                [Input("README.md", f"```{language}\n{source}```\n")]
-            ) as analysis:
-                assert not analysis.metadata().files[0].has_syntax_errors
+        with engine.analyze_inputs([Input("source.custom", source, language)]) as analysis:
+            assert analysis.metadata().files[0].language == language
+            assert not analysis.metadata().files[0].has_syntax_errors
+        with engine.analyze_inputs(
+            [Input("README.md", f"```{language}\n{source}```\n")]
+        ) as analysis:
+            assert not analysis.metadata().files[0].has_syntax_errors
 
 
 def test_dart_and_astro_generated_directories_are_excluded(tmp_path):

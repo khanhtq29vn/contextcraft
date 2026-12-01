@@ -131,10 +131,9 @@ def test_literal_output_path_does_not_replace_matching_input(native_cli, reposit
     assert artifacts[0] == artifacts[1]
 
 
-@pytest.mark.parametrize("language", ["dart", "powershell", "astro", "nix"])
 @pytest.mark.parametrize("output_format", ["markdown", "json", "xml"])
-def test_language_fixture_artifacts_match(native_cli, language, output_format):
-    root = ROOT / "tests/fixtures" / language
+def test_language_fixture_artifacts_match(native_cli, language_repository, output_format):
+    root = language_repository
     args = (".", "--format", output_format, "--budget", "400")
     native = run(native_cli, root, *args)
     python = run(None, root, *args)
