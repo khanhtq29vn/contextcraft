@@ -49,10 +49,10 @@ const grammars: []const Grammar = &.{
     .{ .name = "java" },
     .{ .name = "php", .directory = "php", .scanner = true },
     .{ .name = "r", .scanner = true },
-    .{ .name = "dart", .directory = "tree-sitter-dart-cc75f92b34037bcdbc05b12b0db7fe20677306c1", .scanner = true },
-    .{ .name = "powershell", .directory = "tree-sitter-powershell-65ea6919e816a7ac142acec7ee72757f89db8439", .scanner = true },
-    .{ .name = "astro", .directory = "tree-sitter-astro-213f6e6973d9b456c6e50e86f19f66877e7ef0ee", .scanner = true },
-    .{ .name = "nix", .directory = "tree-sitter-nix-1633dacf24b23a966b5d136120360cf0c74bf895", .scanner = true },
+    .{ .name = "dart", .scanner = true },
+    .{ .name = "powershell", .scanner = true },
+    .{ .name = "astro", .scanner = true },
+    .{ .name = "nix", .scanner = true },
     .{ .name = "markdown_inline", .dependency = "grammar_markdown", .directory = "tree-sitter-markdown-inline", .scanner = true },
 };
 

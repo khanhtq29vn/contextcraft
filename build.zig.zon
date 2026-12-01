@@ -26,20 +26,20 @@
             .hash = "zig_yaml-0.3.0-C1161tLdAgCLYH9x26T05DBISJt8TmgJ4CUkriZ-ThST",
         },
         .grammar_dart = .{
-            .url = "https://codeload.github.com/nielsenko/tree-sitter-dart/tar.gz/cc75f92b34037bcdbc05b12b0db7fe20677306c1",
-            .hash = "N-V-__8AALMJrQCkW7G-BGtIqqKMvNGoZkFa9c50_WR0gnXs",
+            .url = "https://github.com/nielsenko/tree-sitter-dart/archive/cc75f92b34037bcdbc05b12b0db7fe20677306c1.tar.gz",
+            .hash = "N-V-__8AALMJrQBNmu4NOupBsftoQr2cW7bdXq7WSFK1GGd_",
         },
         .grammar_powershell = .{
-            .url = "https://codeload.github.com/airbus-cert/tree-sitter-powershell/tar.gz/65ea6919e816a7ac142acec7ee72757f89db8439",
-            .hash = "N-V-__8AAMbSUgADcQJGU-Sj6oxUNW2hpEHzur-5sS_dsDne",
+            .url = "https://github.com/airbus-cert/tree-sitter-powershell/archive/65ea6919e816a7ac142acec7ee72757f89db8439.tar.gz",
+            .hash = "N-V-__8AAMbSUgCLvP7qyEufBMxriKpldsfxJ4Y0LulGkInT",
         },
         .grammar_astro = .{
-            .url = "https://codeload.github.com/virchau13/tree-sitter-astro/tar.gz/213f6e6973d9b456c6e50e86f19f66877e7ef0ee",
-            .hash = "N-V-__8AAJNXBAC8t49PCHfu24Cd8qRm9lgLljHC24Ck3hCy",
+            .url = "https://github.com/virchau13/tree-sitter-astro/archive/213f6e6973d9b456c6e50e86f19f66877e7ef0ee.tar.gz",
+            .hash = "N-V-__8AAJNXBABREQeOPSNuanG8SHorPxYfcVDUmc1wdjR4",
         },
         .grammar_nix = .{
-            .url = "https://codeload.github.com/nix-community/tree-sitter-nix/tar.gz/1633dacf24b23a966b5d136120360cf0c74bf895",
-            .hash = "N-V-__8AAKTICwDcZ9Gy3rfDXEf9aODNbph4xBf6Gk0x2JIX",
+            .url = "https://github.com/nix-community/tree-sitter-nix/archive/1633dacf24b23a966b5d136120360cf0c74bf895.tar.gz",
+            .hash = "N-V-__8AAKTICwD8jXxuu0hN90deI7b9svFUo7fmyaU2002-",
         },
         .grammar_bash = .{
             .url = "https://codeload.github.com/tree-sitter/tree-sitter-bash/tar.gz/a06c2e4415e9bc0346c6b86d401879ffb44058f7",
