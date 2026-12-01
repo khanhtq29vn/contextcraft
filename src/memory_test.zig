@@ -102,7 +102,7 @@ test "artifact destruction and scratch reuse wipe unredacted output" {
     try std.testing.expect(!observed.dirty);
 }
 
-test "new language analysis releases storage at every allocation failure" {
+test "language analysis releases storage at every allocation failure" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, analyzeLanguages, .{});
 }
 

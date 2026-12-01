@@ -1,4 +1,4 @@
-"""Bounded static metadata and asset resolution shared with the previous engine."""
+"""Static project metadata, dependency resolution, and embedded-language behavior."""
 
 from pathlib import Path
 
@@ -283,7 +283,7 @@ def test_missing_relative_python_import_does_not_guess_ancestor_packages():
         ("nix", "default.nix", {"helper.nix", "package/default.nix", "asset.txt"}),
     ],
 )
-def test_new_language_fixtures_through_python_abi(language, importer, dependencies, workers):
+def test_fixture_dependencies_and_budgeted_outputs(language, importer, dependencies, workers):
     with (
         Engine(Config(analysis_workers=workers)) as engine,
         engine.analyze_inputs(fixture_inputs(language)) as analysis,
@@ -303,7 +303,7 @@ def test_new_language_fixtures_through_python_abi(language, importer, dependenci
             assert artifact.content
 
 
-def test_new_languages_allow_explicit_overrides_and_markdown_fences():
+def test_explicit_language_overrides_and_markdown_fences():
     with Engine() as engine:
         for language, source in [
             ("dart", "String greet() => 'hello';\n"),
