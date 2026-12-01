@@ -2,6 +2,8 @@
 
 import "#/styles/navigation-progress.css";
 
+import { pagePath } from "#/site";
+
 import { finishProgress, startProgress } from "#/lib/nprogress";
 import { useEffect } from "react";
 import { Link as WakuLink, type LinkProps, useNavigationStatus_UNSTABLE } from "waku/router/client";
@@ -27,9 +29,9 @@ function NavigationProgress() {
   return null;
 }
 
-export function Link({ children, ...props }: LinkProps) {
+export function Link({ children, to, ...props }: LinkProps) {
   return (
-    <WakuLink {...props}>
+    <WakuLink {...props} to={pagePath(to)}>
       <NavigationProgress />
       {children}
     </WakuLink>

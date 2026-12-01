@@ -27,11 +27,11 @@ and format, encoding, tier, and secret mode use lowercase string values.
 - [**include_directories**](#contextcraft.Config.include_directories) (<code>tuple\[str, ...\]</code>) –
 - [**include_hidden**](#contextcraft.Config.include_hidden) (<code>bool</code>) –
 - [**max_file_size_bytes**](#contextcraft.Config.max_file_size_bytes) (<code>int</code>) –
-- [**max_tier**](#contextcraft.Config.max_tier) (<code>[Level](../types/Level.md#contextcraft.Level)</code>) –
-- [**output_format**](#contextcraft.Config.output_format) (<code>[OutputFormat](../types/OutputFormat.md#contextcraft.OutputFormat)</code>) –
+- [**max_tier**](#contextcraft.Config.max_tier) (<code>[Level](/api-references/python/types/Level/#contextcraft.Level)</code>) –
+- [**output_format**](#contextcraft.Config.output_format) (<code>[OutputFormat](/api-references/python/types/OutputFormat/#contextcraft.OutputFormat)</code>) –
 - [**respect_gitignore**](#contextcraft.Config.respect_gitignore) (<code>bool</code>) –
-- [**secrets**](#contextcraft.Config.secrets) (<code>[SecretPolicy](SecretPolicy.md#contextcraft.SecretPolicy)</code>) –
-- [**tokenizer_encoding**](#contextcraft.Config.tokenizer_encoding) (<code>[Encoding](../types/Encoding.md#contextcraft.Encoding)</code>) –
+- [**secrets**](#contextcraft.Config.secrets) (<code>[SecretPolicy](/api-references/python/classes/SecretPolicy/#contextcraft.SecretPolicy)</code>) –
+- [**tokenizer_encoding**](#contextcraft.Config.tokenizer_encoding) (<code>[Encoding](/api-references/python/types/Encoding/#contextcraft.Encoding)</code>) –
 - [**use_default_excludes**](#contextcraft.Config.use_default_excludes) (<code>bool</code>) –
 
 <a id="contextcraft.Config.analysis_workers"></a>

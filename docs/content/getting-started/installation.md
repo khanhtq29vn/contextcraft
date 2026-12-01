@@ -71,5 +71,5 @@ requires Zig 0.17.1 and access to the pinned dependency sources. See
 [Contributing](https://github.com/khanhtq29vn/contextcraft/blob/main/CONTRIBUTING.md)
 for repository development commands.
 
-Continue with [generate your first context](quickstart.md), or use the
-[Python quick start](../python/quickstart.md) to integrate the SDK.
+Continue with [generate your first context](/docs/getting-started/quickstart/), or use the
+[Python quick start](/docs/python/quickstart/) to integrate the SDK.

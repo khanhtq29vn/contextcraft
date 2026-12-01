@@ -39,8 +39,8 @@ the artifact bytes and cannot be combined with `--quiet`.
 
 The reported count covers the complete serialized artifact, including paths,
 escaping, and framing, for the selected tokenizer. See
-[token budgets](/docs/guides/token-budgets) and
-[output formats](/docs/guides/output-formats).
+[token budgets](/docs/guides/token-budgets/) and
+[output formats](/docs/guides/output-formats/).
 
-Continue with [choose files](../guides/files.md) to control discovery, or use
-[output schemas](../reference/output-schemas.md) when integrating with a tool.
+Continue with [choose files](/docs/guides/files/) to control discovery, or use
+[output schemas](/docs/reference/output-schemas/) when integrating with a tool.

@@ -23,8 +23,8 @@ A discovered file can still receive TREE or be omitted from a tight path listing
 so try a larger budget before assuming discovery failed.
 
 Binary, invalid UTF-8, oversized, and sensitive files can remain path-only even
-with a larger budget. See [files](/docs/guides/files) and
-[secret protection](/docs/guides/secrets).
+with a larger budget. See [files](/docs/guides/files/) and
+[secret protection](/docs/guides/secrets/).
 
 ## The budget is too small
 
@@ -39,7 +39,7 @@ have different names, such as `--budget` and `budget_tokens`, while format, tier
 encoding, and secret mode use their documented lowercase values.
 
 Configuration syntax and type errors include a line and column. Refer to
-[configuration](/docs/reference/configuration) for the current schema.
+[configuration](/docs/reference/configuration/) for the current schema.
 
 ## Python cannot load native code
 

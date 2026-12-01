@@ -38,8 +38,8 @@ contextcraft . --budget 4000 --tier sigs --stats -o interfaces.md
 ```
 
 The cap sets the highest allowed tier. Relevant files may still receive less
-when the budget is tight. See [read the result](../getting-started/output.md)
-for tier examples and [how it works](../reference/architecture.md) for allocation.
+when the budget is tight. See [read the result](/docs/getting-started/output/)
+for tier examples and [how it works](/docs/reference/architecture/) for allocation.
 
 ## Count text from Python
 
@@ -52,4 +52,4 @@ with TokenCounter("o200k_base") as counter:
 ```
 
 Special-token markers are ordinary text, and strings are counted as UTF-8.
-See [TokenCounter](/api-references/python/classes/TokenCounter) for the API.
+See [TokenCounter](/api-references/python/classes/TokenCounter/) for the API.

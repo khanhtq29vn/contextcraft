@@ -14,10 +14,10 @@ Artifact(content: str, tokens: int, listing_count: int, selection: tuple[Level, 
 **Attributes:**
 
 - [**content**](#contextcraft.Artifact.content) (<code>str</code>) –
-- [**findings**](#contextcraft.Artifact.findings) (<code>tuple\[[Finding](Finding.md#contextcraft.Finding), ...\]</code>) –
+- [**findings**](#contextcraft.Artifact.findings) (<code>tuple\[[Finding](/api-references/python/classes/Finding/#contextcraft.Finding), ...\]</code>) –
 - [**listing_count**](#contextcraft.Artifact.listing_count) (<code>int</code>) –
 - [**scores**](#contextcraft.Artifact.scores) (<code>tuple\[float, ...\]</code>) –
-- [**selection**](#contextcraft.Artifact.selection) (<code>tuple\[[Level](../types/Level.md#contextcraft.Level), ...\]</code>) –
+- [**selection**](#contextcraft.Artifact.selection) (<code>tuple\[[Level](/api-references/python/types/Level/#contextcraft.Level), ...\]</code>) –
 - [**tokens**](#contextcraft.Artifact.tokens) (<code>int</code>) –
 
 <a id="contextcraft.Artifact.content"></a>

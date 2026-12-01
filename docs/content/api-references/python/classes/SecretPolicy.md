@@ -18,7 +18,7 @@ An allowed path bypasses both sensitive-file suppression and content scanning.
 **Attributes:**
 
 - [**allow_paths**](#contextcraft.SecretPolicy.allow_paths) (<code>tuple\[str, ...\]</code>) –
-- [**mode**](#contextcraft.SecretPolicy.mode) (<code>[SecretMode](../types/SecretMode.md#contextcraft.SecretMode)</code>) –
+- [**mode**](#contextcraft.SecretPolicy.mode) (<code>[SecretMode](/api-references/python/types/SecretMode/#contextcraft.SecretMode)</code>) –
 
 <a id="contextcraft.SecretPolicy.allow_paths"></a>
 

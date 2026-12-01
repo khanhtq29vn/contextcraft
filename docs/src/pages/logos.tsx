@@ -15,7 +15,7 @@ export default function LogosPage() {
       <Metadata
         title="Logos"
         description="Download ContextCraft logos and icons in SVG format for light and dark backgrounds."
-        path="/logos"
+        path="/logos/"
       />
       <header className={styles.header}>
         <h1>Logos</h1>

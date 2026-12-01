@@ -23,9 +23,7 @@ function containsPath(item: Item, path: string): boolean {
   return "items" in item
     ? item.items.some((child) => containsPath(child, path))
     : path === item.href ||
-        (item.href !== "/docs" &&
-          item.href !== "/api-references" &&
-          path.startsWith(`${item.href}/`));
+        (item.href !== "/docs/" && item.href !== "/api-references/" && path.startsWith(item.href));
 }
 
 function SidebarGroup({ item, path, onNavigate }: ItemProps & { item: Group }) {
@@ -92,7 +90,7 @@ function SidebarNavigation({
       {apiReferences && (
         <ul className={styles.list}>
           <SidebarItem
-            item={{ label: "Overview", href: "/api-references" }}
+            item={{ label: "Overview", href: "/api-references/" }}
             path={path}
             onNavigate={onNavigate}
           />
@@ -120,7 +118,7 @@ export function DocsSidebar({
   toc: TocItem[];
 }) {
   const { path } = useRouter();
-  const currentPath = path.replace(/\/$/, "");
+  const currentPath = `${path.replace(/\/$/, "")}/`;
   const title = apiReferences ? "API references" : "Documentation";
   const [open, setOpen] = useState(false);
   const [pointerMotion, setPointerMotion] = useState(false);

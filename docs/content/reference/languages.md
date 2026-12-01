@@ -73,7 +73,7 @@ Markdown's inline grammar is an internal helper, not a separate file language.
 Readable unsupported files still have `FULL` source and `TREE` available. Binary,
 invalid UTF-8, oversized, and suppressed sensitive inputs stay path-only. The
 budget can reduce detail or shorten the path listing. See
-[read the result](../getting-started/output.md).
+[read the result](/docs/getting-started/output/).
 
 ## Resolution limits
 
@@ -81,7 +81,7 @@ References are static evidence of a local dependency. ContextCraft does not fetc
 external packages, execute build scripts, or reproduce runtime loading. Computed
 imports, unknown build conditions, and generated files can leave references
 unresolved. The Python SDK exposes resolution outcomes through
-[analysis metadata](../python/reuse-analysis.md#inspect-files-and-dependencies).
+[analysis metadata](/docs/python/reuse-analysis/#inspect-files-and-dependencies).
 
 Detection comes from the
 [language registry](https://github.com/khanhtq29vn/contextcraft/blob/main/src/languages/registry.zig).

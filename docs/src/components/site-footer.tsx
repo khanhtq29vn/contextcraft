@@ -12,7 +12,7 @@ export function SiteFooter() {
         <nav className={styles.navigation} aria-label="Footer">
           <ul className={styles.links}>
             <li>
-              <Link to="/logos" aria-label="Logos" title="Logos">
+              <Link to="/logos/" aria-label="Logos" title="Logos">
                 <Images size={16} aria-hidden="true" />
               </Link>
             </li>

@@ -33,6 +33,6 @@ you provide are available for analysis.
 
 `engine.generate` returns the same `Artifact` as directory analysis. Its `content`
 is the serialized output, while `tokens`, `selection`, `scores`, and `findings`
-provide generation metadata. See [output schemas](../reference/output-schemas.md)
-for the serialized formats and [Input](/api-references/python/classes/Input) for
+provide generation metadata. See [output schemas](/docs/reference/output-schemas/)
+for the serialized formats and [Input](/api-references/python/classes/Input/) for
 all input fields.

@@ -38,7 +38,7 @@ export function resolveDocumentLink(href: string | undefined, file: string): str
 
   const slug = documentSlug(url.pathname);
   const route = isApiReference(slug) ? `/${slug}` : `/docs${slug ? `/${slug}` : ""}`;
-  return `${route}${url.search}${url.hash}`;
+  return `${route.replace(/\/$/, "")}/${url.search}${url.hash}`;
 }
 
 export function getStaticPaths(section: "docs" | "api-references" = "docs"): string[][] {

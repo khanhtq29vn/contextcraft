@@ -36,7 +36,7 @@ that context with language-specific import rules to build directed local file ed
 
 Build scripts are not executed. Conditional or dynamic configuration can leave
 references unresolved, and syntax support is independent of project-aware
-resolution coverage. See [languages](/docs/reference/languages).
+resolution coverage. See [languages](/docs/reference/languages/).
 
 ## Protect the generation view
 

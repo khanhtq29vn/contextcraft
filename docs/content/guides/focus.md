@@ -47,5 +47,5 @@ with Engine(config) as engine:
 An analysis can be reused for several focus queries without rereading the
 repository. Changing discovery settings requires a new analysis.
 
-Continue with [set budget and detail](token-budgets.md) to control how much of the
+Continue with [set budget and detail](/docs/guides/token-budgets/) to control how much of the
 ranked source can fit in the artifact.

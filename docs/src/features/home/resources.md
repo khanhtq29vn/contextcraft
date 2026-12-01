@@ -17,7 +17,7 @@ contextcraft . --budget 8000 \
   -o context.md
 ```
 
-<p>Download a standalone binary from <a href="https://github.com/khanhtq29vn/contextcraft/releases">GitHub Releases</a>, or follow the <Link to="/docs/getting-started/installation">installation guide</Link>.</p>
+<p>Download a standalone binary from <a href="https://github.com/khanhtq29vn/contextcraft/releases">GitHub Releases</a>, or follow the <Link to="/docs/getting-started/installation/">installation guide</Link>.</p>
 
   </CodeTab>
   <CodeTab label="Python">
@@ -35,7 +35,7 @@ with Engine(Config(budget_tokens=8000)) as engine:
 print(artifact.content)
 ```
 
-<p>See the <Link to="/docs/python/quickstart">Python guide</Link> or browse the <Link to="/api-references/python">API reference</Link>.</p>
+<p>See the <Link to="/docs/python/quickstart/">Python guide</Link> or browse the <Link to="/api-references/python/">API reference</Link>.</p>
 
   </CodeTab>
 </CodeTabs>
@@ -61,6 +61,6 @@ print(artifact.content)
   </header>
   <div>
     <p>Use block mode when findings should stop generation, and review the result before sharing it.</p>
-    <Link to="/docs/guides/secrets">Read about secret protection</Link>
+    <Link to="/docs/guides/secrets/">Read about secret protection</Link>
   </div>
 </section>

@@ -31,7 +31,7 @@ Use it as a context manager to release native resources when finished.
 **Attributes:**
 
 - [**closed**](#contextcraft.Engine.closed) (<code>bool</code>) – Whether native resources have been released.
-- [**config**](#contextcraft.Engine.config) (<code>[Config](Config.md#contextcraft.Config)</code>) – Default immutable configuration used when creating new analyses.
+- [**config**](#contextcraft.Engine.config) (<code>[Config](/api-references/python/classes/Config/#contextcraft.Config)</code>) – Default immutable configuration used when creating new analyses.
 
 <a id="contextcraft.Engine.analyze_files"></a>
 
@@ -59,13 +59,13 @@ Analyze supplied sources without reading them from the filesystem.
 
 **Parameters:**
 
-- **inputs** (<code>Iterable\[[Input](Input.md#contextcraft.Input)\]</code>) – Logical paths with text, bytes, or a path-only source of None.
+- **inputs** (<code>Iterable\[[Input](/api-references/python/classes/Input/#contextcraft.Input)\]</code>) – Logical paths with text, bytes, or a path-only source of None.
 - **root** (<code>str | PathLike\[str\] | None</code>) – Optional directory used to resolve absolute build metadata paths.
-- **config** (<code>[Config](Config.md#contextcraft.Config) | None</code>) – Analysis settings, defaulting to the engine configuration.
+- **config** (<code>[Config](/api-references/python/classes/Config/#contextcraft.Config) | None</code>) – Analysis settings, defaulting to the engine configuration.
 
 **Returns:**
 
-- <code>[Analysis](Analysis.md#contextcraft.Analysis)</code> – An analysis whose retained data is independent of the engine.
+- <code>[Analysis](/api-references/python/classes/Analysis/#contextcraft.Analysis)</code> – An analysis whose retained data is independent of the engine.
 
 <a id="contextcraft.Engine.analyze_path"></a>
 
@@ -80,11 +80,11 @@ Scan a directory and return a reusable, independently owned analysis.
 **Parameters:**
 
 - **root** (<code>str | PathLike\[str\]</code>) – Repository directory, defaulting to the current directory.
-- **config** (<code>[Config](Config.md#contextcraft.Config) | None</code>) – Analysis settings, defaulting to the engine configuration.
+- **config** (<code>[Config](/api-references/python/classes/Config/#contextcraft.Config) | None</code>) – Analysis settings, defaulting to the engine configuration.
 
 **Returns:**
 
-- <code>[Analysis](Analysis.md#contextcraft.Analysis)</code> – A native analysis to close explicitly or use as a context manager.
+- <code>[Analysis](/api-references/python/classes/Analysis/#contextcraft.Analysis)</code> – A native analysis to close explicitly or use as a context manager.
 
 <a id="contextcraft.Engine.close"></a>
 
@@ -128,16 +128,16 @@ Generate context from an open analysis without rescanning its inputs.
 
 **Parameters:**
 
-- **analysis** (<code>[Analysis](Analysis.md#contextcraft.Analysis)</code>) – Repository snapshot to rank and render.
-- **config** (<code>[Config](Config.md#contextcraft.Config) | None</code>) – Generation settings, defaulting to the analysis configuration.
+- **analysis** (<code>[Analysis](/api-references/python/classes/Analysis/#contextcraft.Analysis)</code>) – Repository snapshot to rank and render.
+- **config** (<code>[Config](/api-references/python/classes/Config/#contextcraft.Config) | None</code>) – Generation settings, defaulting to the analysis configuration.
 
 **Returns:**
 
-- <code>[Artifact](Artifact.md#contextcraft.Artifact)</code> – Python-owned output, exact token count, scores, selection, and findings.
+- <code>[Artifact](/api-references/python/classes/Artifact/#contextcraft.Artifact)</code> – Python-owned output, exact token count, scores, selection, and findings.
 
 **Raises:**
 
-- <code>[SecretsDetectedError](SecretsDetectedError.md#contextcraft.SecretsDetectedError)</code> – Block mode rejects findings in the output view.
+- <code>[SecretsDetectedError](/api-references/python/classes/SecretsDetectedError/#contextcraft.SecretsDetectedError)</code> – Block mode rejects findings in the output view.
 - <code>ValueError</code> – Settings are invalid or the output framing cannot fit.
 
 <a id="contextcraft.Engine.run"></a>

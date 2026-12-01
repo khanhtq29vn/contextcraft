@@ -5,6 +5,6 @@ description: Use the typed ContextCraft Python SDK to analyze repositories and g
 
 # API references
 
-The [Python API](python/index.md) provides repository analysis, context generation,
-and exact token counting. Start with the [Python quick start](../python/quickstart.md)
+The [Python API](/api-references/python/) provides repository analysis, context generation,
+and exact token counting. Start with the [Python quick start](/docs/python/quickstart/)
 or browse the generated class and type references.

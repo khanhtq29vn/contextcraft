@@ -7,6 +7,6 @@ description: Python API reference for contextcraft.SecretsDetectedError.
 
 # `contextcraft.SecretsDetectedError`
 
-Bases: <code>[ContextCraftError](ContextCraftError.md#contextcraft.ContextCraftError)</code>
+Bases: <code>[ContextCraftError](/api-references/python/classes/ContextCraftError/#contextcraft.ContextCraftError)</code>
 
 Secret protection blocked generation.

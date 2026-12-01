@@ -42,7 +42,7 @@ such as `-b8000` and `-fjson`.
 
 Discovery defaults enable ignore rules, language exclusions, and hidden paths.
 Symlinks are not followed, and explicit file inputs bypass discovery exclusions.
-See [files and exclusions](/docs/guides/files) for source loading boundaries.
+See [files and exclusions](/docs/guides/files/) for source loading boundaries.
 
 ## Protection and configuration
 

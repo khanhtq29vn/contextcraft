@@ -62,8 +62,8 @@ for the docs. Oxfmt formats JavaScript, TypeScript, CSS, Markdown, JSON, and YAM
 through `pnpm fmt`. Both tools skip generated files.
 
 Each authored page needs `title` and `description` in YAML frontmatter. Use
-`.md` links for relative document links, or public paths such as
-`/docs/guides/focus`. The renderer adds the configured base path.
+public page paths with a trailing slash, such as `/docs/guides/focus/`. The
+renderer adds the configured base path. Asset links keep their file extensions.
 
 The homepage uses a synthetic Python repository analyzed by ContextCraft. Its
 stored scores, tiers, and copyable JSON artifact come from an actual 560-token

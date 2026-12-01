@@ -33,7 +33,7 @@ scores and selection. Metadata paths are raw analysis data and do not receive
 artifact path redaction.
 
 Findings contain source or path ranges and rule IDs without matched values.
-[Secret protection](/docs/guides/secrets) applies during generation by default,
+[Secret protection](/docs/guides/secrets/) applies during generation by default,
 while raw analysis retains original source.
 
 ## Close native handles
@@ -47,8 +47,8 @@ allocation failures raise `MemoryError`. Block mode can raise
 `SecretsDetectedError` when findings prevent generation. Preserve the complete
 exception message when diagnosing a failure.
 
-See the [Python API reference](/api-references/python) for exported classes and
-types, and [configuration](/docs/reference/configuration) for defaults.
+See the [Python API reference](/api-references/python/) for exported classes and
+types, and [configuration](/docs/reference/configuration/) for defaults.
 
-Continue with [in-memory files](in-memory-files.md) to analyze editor buffers or
+Continue with [in-memory files](/docs/python/in-memory-files/) to analyze editor buffers or
 source supplied by another tool.

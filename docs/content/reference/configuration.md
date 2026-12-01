@@ -64,7 +64,7 @@ CLI uses the same worker setting for source loading and syntax analysis.
 `secrets.mode` defaults to `redact`, with `block` and `off` also available.
 `secrets.allow_paths` contains explicit path exemptions, each bypassing both
 sensitive-file suppression and content detection. Read
-[secret protection](/docs/guides/secrets) before adding exemptions.
+[secret protection](/docs/guides/secrets/) before adding exemptions.
 
 ## CLI precedence
 
@@ -90,5 +90,5 @@ focused = replace(config, focus_query="refresh token")
 ```
 
 The SDK receives configuration directly rather than loading `.contextcraft.json`
-automatically. See [Config](/api-references/python/classes/Config) for generated
-field signatures and [the Python guide](/docs/python/quickstart) for engine reuse.
+automatically. See [Config](/api-references/python/classes/Config/) for generated
+field signatures and [the Python guide](/docs/python/quickstart/) for engine reuse.

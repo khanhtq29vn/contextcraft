@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 from pathlib import Path
 
@@ -56,7 +55,7 @@ def main() -> None:
         items.append(
             {
                 "label": name,
-                "href": f"/api-references/python/{destination.with_suffix('').as_posix()}",
+                "href": f"/api-references/python/{destination.with_suffix('').as_posix()}/",
             }
         )
 
@@ -72,7 +71,7 @@ def main() -> None:
         relative = (
             ""
             if destination == page
-            else Path(os.path.relpath(destination, page.parent)).as_posix()
+            else f"/api-references/python/{destination.with_suffix('').as_posix()}/"
         )
         return f"[{label}]({relative}#{target})"
 
@@ -102,7 +101,7 @@ def main() -> None:
         "",
         "# Python API",
         "",
-        "Generated from the public Python source with griffe2md. See the [Python guide](/docs/python/quickstart) for complete examples.",
+        "Generated from the public Python source with griffe2md. See the [Python guide](/docs/python/quickstart/) for complete examples.",
         "",
     ]
     for item in items:

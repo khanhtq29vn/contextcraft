@@ -1,4 +1,4 @@
-import { site, url } from "#/site";
+import { pagePath, site, url } from "#/site";
 
 export type MetadataValues = {
   title?: string;
@@ -18,7 +18,7 @@ export function Metadata({
   type = "website",
 }: MetadataValues) {
   const pageTitle = title === site.title ? title : `${title} | ${site.name}`;
-  const pageUrl = new URL(url(path), site.url).href;
+  const pageUrl = new URL(url(pagePath(path)), site.url).href;
   const imageUrl = new URL(url(image), site.url).href;
 
   return (

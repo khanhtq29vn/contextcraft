@@ -10,7 +10,7 @@ export default function NotFound() {
       <p>
         The documentation may have moved. Start with the overview or search for the topic you need.
       </p>
-      <Link to="/docs">Open documentation</Link>
+      <Link to="/docs/">Open documentation</Link>
     </section>
   );
 }

@@ -5,7 +5,7 @@ description: Create a focused Markdown artifact from a repository and review the
 
 # Generate your first context
 
-[Install ContextCraft](installation.md), then open a terminal in your repository.
+[Install ContextCraft](/docs/getting-started/installation/), then open a terminal in your repository.
 Choose a token budget and describe the task:
 
 ```sh
@@ -35,7 +35,7 @@ def authenticate(token: str)
 ````
 
 Your paths, selected detail, and source depend on the repository, focus, and
-budget. Read [the four detail tiers](output.md) to understand what was retained.
+budget. Read [the four detail tiers](/docs/getting-started/output/) to understand what was retained.
 
 ## Review before sharing
 
@@ -51,6 +51,6 @@ Use a more specific task description or change the budget:
 contextcraft . --budget 16000 --focus "refresh an expired session" -o context.md
 ```
 
-Continue with [read the result](output.md), then learn to
-[choose files](../guides/files.md), [focus a subsystem](../guides/focus.md), or
-[export JSON or XML](../guides/output-formats.md).
+Continue with [read the result](/docs/getting-started/output/), then learn to
+[choose files](/docs/guides/files/), [focus a subsystem](/docs/guides/focus/), or
+[export JSON or XML](/docs/guides/output-formats/).

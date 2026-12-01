@@ -15,10 +15,10 @@ Explicit raw-analysis metadata. Paths are not secret-redacted.
 
 **Attributes:**
 
-- [**edges**](#contextcraft.AnalysisMetadata.edges) (<code>tuple\[[Edge](Edge.md#contextcraft.Edge), ...\]</code>) –
-- [**files**](#contextcraft.AnalysisMetadata.files) (<code>tuple\[[File](File.md#contextcraft.File), ...\]</code>) –
+- [**edges**](#contextcraft.AnalysisMetadata.edges) (<code>tuple\[[Edge](/api-references/python/classes/Edge/#contextcraft.Edge), ...\]</code>) –
+- [**files**](#contextcraft.AnalysisMetadata.files) (<code>tuple\[[File](/api-references/python/classes/File/#contextcraft.File), ...\]</code>) –
 - [**project_count**](#contextcraft.AnalysisMetadata.project_count) (<code>int</code>) –
-- [**resolutions**](#contextcraft.AnalysisMetadata.resolutions) (<code>tuple\[[Resolution](Resolution.md#contextcraft.Resolution), ...\]</code>) –
+- [**resolutions**](#contextcraft.AnalysisMetadata.resolutions) (<code>tuple\[[Resolution](/api-references/python/classes/Resolution/#contextcraft.Resolution), ...\]</code>) –
 
 <a id="contextcraft.AnalysisMetadata.edges"></a>
 

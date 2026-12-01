@@ -13,8 +13,8 @@ export async function Document({ slug = [] }: { slug?: string[] }) {
   const apiReferences = isApiReference(document.slug);
   const headings = toc.filter((item) => apiReferences || item.depth <= 3);
   const path = apiReferences
-    ? `/${document.slug}`
-    : `/docs${document.slug ? `/${document.slug}` : ""}`;
+    ? `/${document.slug}/`
+    : `/docs${document.slug ? `/${document.slug}/` : ""}`;
 
   return (
     <>

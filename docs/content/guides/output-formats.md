@@ -46,6 +46,6 @@ File output uses a same-directory temporary file followed by atomic replacement.
 Existing regular-file permission bits are retained, and destination symlinks are
 replaced instead of followed.
 
-See [output schemas](../reference/output-schemas.md) for field definitions and a
+See [output schemas](/docs/reference/output-schemas/) for field definitions and a
 machine-readable JSON Schema. Continue with
-[secret protection](secrets.md) before sharing generated context.
+[secret protection](/docs/guides/secrets/) before sharing generated context.

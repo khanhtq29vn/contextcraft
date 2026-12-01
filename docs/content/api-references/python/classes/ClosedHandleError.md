@@ -7,6 +7,6 @@ description: Python API reference for contextcraft.ClosedHandleError.
 
 # `contextcraft.ClosedHandleError`
 
-Bases: <code>[ContextCraftError](ContextCraftError.md#contextcraft.ContextCraftError)</code>
+Bases: <code>[ContextCraftError](/api-references/python/classes/ContextCraftError/#contextcraft.ContextCraftError)</code>
 
 An engine, analysis or tokenizer has already been closed.

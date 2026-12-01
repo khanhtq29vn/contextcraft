@@ -12,8 +12,8 @@ import { Link } from "./navigation-link";
 import styles from "./site-nav.module.css";
 
 const links = [
-  { href: "/docs", label: "Documentation" },
-  { href: "/api-references", label: "API references" },
+  { href: "/docs/", label: "Documentation" },
+  { href: "/api-references/", label: "API references" },
 ];
 
 function GitHubLink({ iconOnly = false }: { iconOnly?: boolean }) {

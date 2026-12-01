@@ -40,5 +40,5 @@ Path("context.json").write_text(artifact.content, encoding="utf-8")
 ```
 
 Review the selected source before sharing it. Continue with
-[analysis reuse](reuse-analysis.md) to try several requests without scanning again,
-or [in-memory files](in-memory-files.md) to provide source directly.
+[analysis reuse](/docs/python/reuse-analysis/) to try several requests without scanning again,
+or [in-memory files](/docs/python/in-memory-files/) to provide source directly.
