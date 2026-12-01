@@ -30,8 +30,10 @@ pub fn run(io: std.Io, engine: *cc.Engine, analysis: *const cc.Analysis, artifac
     const authority = try std.fmt.allocPrint(storage, "127.0.0.1:{d}", .{listener.socket.address.getPort()});
     const origin = try std.fmt.allocPrint(storage, "http://{s}", .{authority});
     var random: [32]u8 = undefined;
+    defer memory.wipe(&random);
     try std.Io.randomSecure(io, &random);
-    const token = std.fmt.bytesToHex(random, .lower);
+    var token = std.fmt.bytesToHex(random, .lower);
+    defer memory.wipe(&token);
     const url = try std.fmt.allocPrint(storage, "{s}/#{s}", .{ origin, token });
     std.debug.print("Playground: {s}\nPress Ctrl+C to stop. Repository analysis stays in this process.\n", .{url});
 
@@ -94,7 +96,9 @@ fn worker(self: *Server, listener: *std.Io.net.Server) std.Io.Cancelable!void {
 
 fn serveConnection(self: *Server, stream: std.Io.net.Stream) !void {
     var input_buffer: [8192]u8 = undefined;
+    defer memory.wipe(&input_buffer);
     var output_buffer: [8192]u8 = undefined;
+    defer memory.wipe(&output_buffer);
     var input = stream.reader(self.io, &input_buffer);
     var output = stream.writer(self.io, &output_buffer);
     var http = std.http.Server.init(&input.interface, &output.interface);
@@ -150,6 +154,7 @@ fn serveConnection(self: *Server, stream: std.Io.net.Stream) !void {
         return respond(&request, .payload_too_large, "Request body exceeds 16 KiB", "text/plain; charset=utf-8");
 
     var body_buffer: [1024]u8 = undefined;
+    defer memory.wipe(&body_buffer);
     const reader = request.readerExpectNone(&body_buffer);
     const body = reader.allocRemaining(storage, .limited(16 * 1024)) catch
         return respond(&request, .bad_request, "Could not read request", "text/plain; charset=utf-8");
