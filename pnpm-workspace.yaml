@@ -25,7 +25,7 @@ catalog:
   "@base-ui/react": ^1.9.0
   mdast-util-mdx-jsx: ^3.2.1
   vfile: ^6.0.3
-  oxfmt: ^0.78.0
+  oxfmt: ^0.80.0
   oxlint: ^1.93.0
   pagefind: ^1.6.0
   react: ~19.3.1
