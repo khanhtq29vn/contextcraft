@@ -40,5 +40,5 @@ to generate your first context.
 
 Licensed under the [MIT License](https://github.com/khanhtq29vn/contextcraft/blob/main/LICENSE).
 
-[Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) ·
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) ·
 [Changelog](CHANGELOG.md)

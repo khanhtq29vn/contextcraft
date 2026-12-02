@@ -1,14 +1,32 @@
 # Contributing to ContextCraft
 
-Keep changes focused on the behavior they improve, whether that is language
-support, dependency resolution, context generation, the Python SDK, or documentation.
-Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, documentation fixes, and changes to language support, the Zig engine,
+or the Python SDK are welcome. Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Report a bug or propose a change
+
+Search [existing issues](https://github.com/khanhtq29vn/contextcraft/issues) before
+opening a new one. Small fixes can go straight to a pull request. For a new language,
+a public API change, or a larger feature, start with an issue to discuss the scope.
+
+- For a bug, include the ContextCraft version, how you installed it, and your OS and
+  architecture. Share a minimal command or SDK snippet, relevant settings, and the
+  expected and actual results. Use synthetic input and remove credentials and
+  private source. [Bug report form](https://github.com/khanhtq29vn/contextcraft/issues/new?template=bug_report.yml)
+- For a feature, describe the workflow or limitation and show the behavior you
+  want with an example. [Feature request form](https://github.com/khanhtq29vn/contextcraft/issues/new?template=feature_request.yml)
+
+Report suspected vulnerabilities privately. [Security policy](SECURITY.md)
 
 ## Development setup
 
-Install Zig 0.17.1, Python 3.14, [uv](https://docs.astral.sh/uv/),
-[Just](https://just.systems/man/en/), and Node 26 with pnpm 12.23.0, then run these
-commands from the repository root:
+Fork the repository, clone your fork, and create a branch from `main`. Run commands
+from the repository root.
+
+For engine, CLI, or SDK work, install Zig 0.17.1, Python 3.14, Node 26, and pnpm
+12.23.0, along with [uv](https://docs.astral.sh/uv/) and
+[Just](https://just.systems/man/en/). The root `.python-version` selects Python 3.14
+for local uv commands.
 
 ```sh
 uv sync --locked
@@ -17,42 +35,43 @@ uv run --locked prek install
 just build
 ```
 
-The workspace builds the native library and installs the optional Python CLI, while prek installs commit and
-push hooks. Grammar packages include generated parsers, and Zig caches downloads
-and compiled objects without a separate preparation step.
-The root `.python-version` selects Python 3.14 for local uv commands.
+The uv workspace installs the SDK with the optional Python CLI. The prek command
+installs commit and push hooks. `just build` builds the Zig library and native CLI
+into `zig-out/`.
+
+For website-only work, use Node 26, pnpm 12.23.0, and uv with Python 3.12. The site
+generates reference pages without compiling the native engine. [Docs site guide](docs/README.md)
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
 ## Checks
 
-Before opening a pull request, run:
+Run the checks that cover your change before opening a pull request. Use
+`just fmt` to format the workspace and `just fmt-check` to check it. Use
+`pnpm fmt` for Markdown and website files.
 
-```sh
-just fmt
-just python-check
-just test
-uv run --locked prek run --all-files
-```
+| If you change                      | Run                                                           |
+| ---------------------------------- | ------------------------------------------------------------- |
+| Zig engine, native CLI, or queries | `just test-zig`                                               |
+| C ABI or native handle behavior    | `just test-abi` and `just test-python`                        |
+| Python SDK or CLI                  | `just python-check` and `just test-python`                    |
+| Python packaging                   | `uv build --package contextcraft-ai`                          |
+| Docs content or website            | `pnpm check`, `pnpm lint`, `pnpm fmt-check`, and `pnpm build` |
 
-`just fmt` formats Zig, web sources, Markdown, JSON, and YAML files, while `just fmt-check`
-checks them without writing changes. `just python-check` checks Python formatting,
-lint, and types. `pnpm lint` runs Oxlint with React and accessibility checks.
-Commit hooks also check file metadata and potential private keys,
-and push hooks run the native and Python tests. CI checks Linux, macOS, and Windows.
+`just test` runs both the Zig and Python suites. To run the commit hooks across
+tracked files, use `uv run --locked prek run --all-files`. The native and Python CI
+matrix covers Linux, macOS, and Windows. [CI workflow](.github/workflows/ci.yml)
 
-Native unit suites use sibling `_test.zig` files collected by `src/root_test.zig`.
-Shared fixtures and native integration suites live in `tests/`, with Python and
-CLI checks in `python/tests/`. The shared `tests/fixtures/languages.json` corpus
-covers every public language across native, SDK, and CLI checks. Add a case there
-when registering a language, including supporting manifests and expected local
-dependencies. Add new suites to the appropriate test entry point.
-`just test` runs both native and Python tests. Use `just test-zig` or
-`just test-python` to run one group. CI also runs native tests in ReleaseSafe.
-
-For changes to Python packaging, also build the distributions:
-
-```sh
-uv build --package contextcraft-ai
-```
+Native unit suites use sibling `_test.zig` files collected by
+[`src/root_test.zig`](src/root_test.zig). Native integration suites and fixtures
+are in [`tests/`](tests/), and Python SDK and CLI tests are in
+[`python/tests/`](python/tests/). When adding a public language, add its case to
+[`tests/fixtures/languages.json`](tests/fixtures/languages.json) with the relevant
+manifests and expected local dependencies. The native, SDK, and CLI suites share
+this corpus. Register new Zig test suites in the appropriate test entry point.
 
 ## Source layout
 
@@ -66,61 +85,34 @@ uv build --package contextcraft-ai
 | `python/`                                       | Typed SDK and native package build hook                         |
 | `pkg/quicktok/`                                 | Tokenizer package with embedded vocabularies                    |
 
-Follow [AGENTS.md](AGENTS.md) for naming, ownership, and test conventions. Keep
-language-specific behavior with its language. The previous implementation is
-available in Git history.
+Keep language-specific behavior with its language. Edit authored guides in
+`docs/content/` and Python API descriptions in the SDK docstrings. Use
+`just docs-api` to refresh the generated API pages and language table.
 
 ## Pull requests
 
-Target `main` and explain the problem, resulting behavior, and checks you ran.
-Include measurements for performance claims, using the same inputs and build mode
-for both versions, and update documentation when user-facing behavior changes.
+Target `main` and use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+Link the issue if one exists. Describe the problem, the new behavior, and the
+checks you ran. Include platform limits if they affect validation. For a performance
+claim, compare both versions with the same input and build mode. Update the docs
+when user-facing behavior changes.
 
-Use Conventional Commits for commit messages and squash titles, such as
-`fix(resolve): handle local module aliases`. Keep unrelated cleanup, generated
-binaries, and temporary artifacts out of the diff, and review the full CI results
-before merging.
+Use Conventional Commits for commit messages and squash titles, for example
+`fix(resolve): handle local module aliases`. Keep the diff focused and leave out
+credentials, generated binaries, and temporary files.
 
-AI-assisted contributions follow the same review standard: read the changes,
-verify APIs and commands against the implementation, and submit only code you
-understand and can explain.
+Review any AI-assisted changes before submitting them. Verify the APIs and
+commands against the implementation and submit code you can explain.
 
-## Dependency update reports
+## Dependency updates and releases
 
-The Dependency updates workflow checks upstream Git revisions weekly on Mondays
-at 07:00 UTC and supports manual runs. It maintains one report issue with separate
-sections for normal dependencies and Tree-sitter grammars. Both Zig manifests are
-covered, including Quicktok's upstream source. Explicit branches in dependency URLs
-are respected. Packaged sources supply their pinned revision through embedded Git
-metadata. No package-registry version checks are performed. The workflow does not
-change pins or close or reopen the report issue.
-Python, npm, and GitHub Actions updates remain managed by Dependabot.
+The [Dependency updates workflow](.github/workflows/dependency-updates.yml) reports
+new upstream Git revisions for the Zig dependencies and Tree-sitter grammars.
+For a local report, run `zig build --fetch`, then
+`python .github/dependency_updates.py --output <path>`. Run the language and native
+integration checks when changing a grammar pin. Dependabot tracks Python, npm,
+and GitHub Actions updates.
 
-For a local preview, run `.github/dependency_updates.py` with Python and
-`--output <path>` after `zig build --fetch`. Publishing requires the explicit `--publish` option, `GH_REPO`,
-and an authenticated GitHub CLI. Grammar updates still need the native language
-and integration checks before their pins are changed.
-
-## Releases
-
-Release Please manages version updates and GitHub releases through the
-[release workflow](.github/workflows/release-please.yml), which starts CLI and
-Python publishing. See the [docs guide](docs/README.md) for documentation builds
-and deployment, and report vulnerabilities through [SECURITY.md](SECURITY.md).
-
-## Documentation
-
-Install Node 26 and pnpm 12.23.0, then use the root workspace commands:
-
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-pnpm check
-pnpm build
-```
-
-The Docskit build writes the static site to `docs/dist/`. It refreshes Python API
-Markdown with griffe2md in a separate docs-only
-Python environment, copies the canonical assets from `logos/`, and builds the
-search index. Edit authored content in `docs/content/` and Python docstrings for
-the generated API pages. See [docs/README.md](docs/README.md) for the source layout.
+[Release Please](.github/workflows/release-please.yml) manages version updates
+and GitHub releases, which start CLI and Python publishing. Stable releases also
+publish the documentation site. [Docs deployment guide](docs/README.md#build-and-deployment)
