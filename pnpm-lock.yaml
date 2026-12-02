@@ -215,8 +215,8 @@ settings:
 catalogs:
   default:
     '@pinanek/docskit':
-      specifier: ^0.2.2
-      version: 0.2.2
+      specifier: ^0.3.0
+      version: 0.3.0
     '@types/react':
       specifier: ^19.3.0
       version: 19.3.3
@@ -260,7 +260,7 @@ importers:
     dependencies:
       '@pinanek/docskit':
         specifier: 'catalog:'
-        version: 0.2.2(csstype@3.2.4)(rollup@4.69.0)(supports-color@8.1.1)(terser@5.51.4)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))
+        version: 0.3.0(csstype@3.2.4)(rollup@4.69.0)(supports-color@8.1.1)(terser@5.51.4)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))
       lucide-react:
         specifier: 'catalog:'
         version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
@@ -706,8 +706,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pinanek/docskit@0.2.2':
-    resolution: {integrity: sha512-FSYKUkBzCVPPKIjlZtE6flcvrpYzsUuOHhC8Sj+pTLvnpSZOV9dUQplt04I5ZWv5KNlFgcP1OwUncHQkAbYJjg==}
+  '@pinanek/docskit@0.3.0':
+    resolution: {integrity: sha512-JG6gnpWC0ExYJ+F0Q8/qgeFcoMbNZ/p7xZd2zthkaQn8HHT3V6KlFcy8c6aSKWd4ax8+Z4bM3p3mNKzWY3hzKg==}
     engines: {node: '>=22.13'}
     hasBin: true
 
@@ -2680,7 +2680,7 @@ snapshots:
   '@pagefind/windows-x64@1.6.0':
     optional: true
 
-  '@pinanek/docskit@0.2.2(csstype@3.2.4)(rollup@4.69.0)(supports-color@8.1.1)(terser@5.51.4)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))':
+  '@pinanek/docskit@0.3.0(csstype@3.2.4)(rollup@4.69.0)(supports-color@8.1.1)(terser@5.51.4)(webpack@5.113.0(lightningcss@1.33.0)(postcss@8.5.34))':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@comfit/rehype': 0.1.2

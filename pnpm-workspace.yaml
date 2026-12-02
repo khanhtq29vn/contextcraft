@@ -2,7 +2,7 @@ packages:
   - docs
 
 catalog:
-  "@pinanek/docskit": ^0.2.2
+  "@pinanek/docskit": ^0.3.0
   "@types/react": ^19.3.0
   "@types/react-dom": ^19.3.0
   katex: ^0.19.1
@@ -14,7 +14,7 @@ catalog:
   typescript: ^7.0.2
 
 minimumReleaseAgeExclude:
-  - "@pinanek/docskit@0.2.2"
+  - "@pinanek/docskit@0.3.0"
 
 # Keep transitive math renderers aligned with the patched catalog dependency.
 overrides:

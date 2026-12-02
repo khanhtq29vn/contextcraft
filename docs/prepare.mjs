@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire, findPackageJSON } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,11 +14,10 @@ cpSync(join(root, "logos"), join(directory, "public/logos"), {
 mkdirSync(join(directory, "public/licenses"), { recursive: true });
 
 const requireDocs = createRequire(import.meta.resolve("@pinanek/docskit"));
+const docskitPackage = findPackageJSON("@pinanek/docskit", import.meta.url);
+if (!docskitPackage) throw new Error("Cannot locate the Docskit package");
 
-cpSync(
-  resolve(dirname(fileURLToPath(import.meta.resolve("@pinanek/docskit"))), "../LICENSE"),
-  join(directory, "public/licenses/docskit.txt"),
-);
+cpSync(join(dirname(docskitPackage), "LICENSE"), join(directory, "public/licenses/docskit.txt"));
 
 for (const font of ["hanken-grotesk", "jetbrains-mono"]) {
   cpSync(
