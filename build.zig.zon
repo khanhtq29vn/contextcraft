@@ -1,6 +1,6 @@
 .{
     .name = .contextcraft,
-    .version = "0.5.0", // x-release-please-version
+    .version = "0.5.1", // x-release-please-version
     .fingerprint = 0x60157eaef589ea99, // Changing this has security and trust implications.
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
