@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/khanhtq29vn/contextcraft/compare/v0.5.0...v0.5.1) (2026-12-02)
+
+
+### Documentation
+
+* improve the contributor guide ([e400eb1](https://github.com/khanhtq29vn/contextcraft/commit/e400eb1cb47b841ee259473115335b0294f3f670))
+* migrate documentation site to Docskit ([7759a7f](https://github.com/khanhtq29vn/contextcraft/commit/7759a7f89e38327a8e20dac2dbb299ccfaad5a78))
+
 ## [0.5.0](https://github.com/khanhtq29vn/contextcraft/compare/v0.4.0...v0.5.0) (2026-12-01)
 
 
