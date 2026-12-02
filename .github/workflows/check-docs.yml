@@ -1,0 +1,45 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Check and build documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOCS_BASE_PATH: /contextcraft/
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-suffix: docs
+      - name: Install documentation dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check documentation types and generated API
+        run: pnpm check
+      - name: Lint and format web sources
+        run: |
+          pnpm lint
+          pnpm fmt-check
+      - name: Build static documentation and search
+        run: pnpm build

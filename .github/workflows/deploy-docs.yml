@@ -1,65 +1,64 @@
-name: Documentation
+name: Deploy docs
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag with a docs archive
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
 
 permissions:
   contents: read
 
-concurrency:
-  group: docs-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  build:
-    name: Check and build documentation
+  prepare:
+    name: Prepare released documentation
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: read
-    env:
-      DOCS_BASE_PATH: /contextcraft/
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-          cache: pnpm
-      - uses: astral-sh/setup-uv@v10.4.0
-        with:
-          python-version: "3.12"
-          enable-cache: true
-          cache-suffix: docs
-      - name: Install documentation dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check documentation types and generated API
-        run: pnpm check
-      - name: Lint and format web sources
+      - name: Download the published docs build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          pnpm lint
-          pnpm fmt-check
-      - name: Build static documentation and search
-        run: pnpm build
-      - name: Configure GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/configure-pages@v6
-      - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a stable release tag such as v0.5.0."
+            exit 1
+          fi
+          RELEASE=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')
+          if [ "$RELEASE" != "false" ]; then
+            echo "::error::Production docs require a published stable release."
+            exit 1
+          fi
+
+          ARCHIVE="contextcraft-docs-${RELEASE_TAG#v}.tgz"
+          DOCS_DIST="$RUNNER_TEMP/contextcraft-docs"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ARCHIVE" --dir "$RUNNER_TEMP"
+          mkdir -p "$DOCS_DIST"
+          tar -xzf "$RUNNER_TEMP/$ARCHIVE" -C "$DOCS_DIST"
+          test -f "$DOCS_DIST/index.html"
+          test -f "$DOCS_DIST/docs/index.html"
+          test -f "$DOCS_DIST/api-references/index.html"
+          echo "DOCS_DIST=$DOCS_DIST" >> "$GITHUB_ENV"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/dist
+          path: ${{ env.DOCS_DIST }}
           retention-days: 1
 
   deploy:
     name: Deploy documentation
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: prepare
     permissions:
       pages: write
       id-token: write

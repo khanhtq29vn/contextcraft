@@ -37,6 +37,17 @@ jobs:
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
 
+  publish-docs:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true' && !contains(needs.release-please.outputs.tag_name, '-')
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish-docs.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+
   publish-pypi:
     name: Trigger PyPI publishing
     needs: release-please

@@ -1,0 +1,86 @@
+name: Publish docs
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag to build and deploy
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-docs-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and attach release documentation
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      DOCS_BASE_PATH: /contextcraft/
+    steps:
+      - name: Validate the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a stable release tag such as v0.5.0."
+            exit 1
+          fi
+          RELEASE=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')
+          if [ "$RELEASE" != "false" ]; then
+            echo "::error::Production docs require a published stable release."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-suffix: docs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm lint
+      - run: pnpm fmt-check
+      - run: pnpm build
+      - name: Attach the static site to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f docs/dist/index.html
+          test -f docs/dist/docs/index.html
+          test -f docs/dist/api-references/index.html
+          ARCHIVE="$RUNNER_TEMP/contextcraft-docs-${RELEASE_TAG#v}.tgz"
+          tar -czf "$ARCHIVE" -C docs/dist .
+          gh release upload "$RELEASE_TAG" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --clobber
+
+  deploy:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-docs.yml
+    with:
+      tag: ${{ inputs.tag }}

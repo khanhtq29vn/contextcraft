@@ -79,12 +79,17 @@ Search requires a production build. Preview it with `pnpm --dir docs start`.
 
 `DOCS_BASE_PATH` defaults to `/` for local development and `DOCS_SITE_URL` defaults
 to `https://khanhtq29vn.github.io`. The
-[documentation workflow](../.github/workflows/deploy-docs.yml) uses `/contextcraft/`
-for GitHub Pages. It checks pull requests targeting `main` and deploys every push
-to `main` after the docs checks and build pass. To redeploy manually, run
-**Documentation** from the Actions tab with `main` selected. Deployment runs
-independently of the Zig and Python test matrix. Enable GitHub Pages with
-**GitHub Actions** as its source in repository settings.
+[documentation checks](../.github/workflows/check-docs.yml) build the site with
+`/contextcraft/` on pushes to `main` and pull requests targeting it.
+
+When Release Please creates a stable release, [Publish docs](../.github/workflows/publish-docs.yml)
+builds from the release tag, attaches `contextcraft-docs-<version>.tgz` to the
+GitHub release, and deploys that archive to GitHub Pages. Documentation changes
+on `main` go live with the next stable release. To build and deploy docs for a
+published stable tag, run **Publish docs** from `main` in the Actions tab. To
+redeploy an existing archive, run [Deploy docs](../.github/workflows/deploy-docs.yml)
+from `main` with the release tag. Set the Pages source to **GitHub Actions** in
+repository settings.
 
 Keep `.docskit/`, `dist/`, `node_modules/`, copied public assets, and the separate
 Python environment out of commits.
