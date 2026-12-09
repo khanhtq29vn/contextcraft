@@ -1,6 +1,6 @@
 .{
     .name = .quicktok,
-    .version = "0.5.0", // x-release-please-version
+    .version = "0.5.1", // x-release-please-version
     .fingerprint = 0xcd3b9dd2454cd277,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
