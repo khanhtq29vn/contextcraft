@@ -4,7 +4,7 @@ A file for [guiding coding agents](https://agents.md/).
 
 ## Reference
 
-- [Zig 0.17.0 language reference](https://ziglang.org/documentation/0.17.0/).
+- [Zig 0.17.1 language reference](https://ziglang.org/documentation/0.17.1/).
 - [Zig build system guide](https://ziglang.org/learn/build-system/).
 
 ## Commands
