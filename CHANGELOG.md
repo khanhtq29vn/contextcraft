@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1](https://github.com/khanhtq29vn/contextcraft/compare/v0.5.0...v0.5.1) (2026-12-09)
+
+
+### Documentation
+
+* improve the contributor guide ([e400eb1](https://github.com/khanhtq29vn/contextcraft/commit/e400eb1cb47b841ee259473115335b0294f3f670))
+* link to the Zig 0.17.1 reference ([15df295](https://github.com/khanhtq29vn/contextcraft/commit/15df29580e5e1f42c28f88688b4be5b2b4acbd69))
+* migrate documentation site to Docskit ([7759a7f](https://github.com/khanhtq29vn/contextcraft/commit/7759a7f89e38327a8e20dac2dbb299ccfaad5a78))
+
 ## [0.5.0](https://github.com/khanhtq29vn/contextcraft/compare/v0.4.0...v0.5.0) (2026-12-01)
 
 
