@@ -43,7 +43,10 @@ generation is outside this site.
 Project pages use `@pinanek/docskit/link` for navigation,
 `@pinanek/docskit/metadata` for metadata, and the component map from
 `@pinanek/docskit/mdx` for code panels, tabs, images, and asset links. Keep shared
-UI in the dependency and project-specific React pages in `src/`.
+UI in the dependency and project-specific Solid pages in `src/`.
+
+The site supplies its own code tabs through Docskit's component override.
+Inactive panels stay mounted for prerendering and search.
 
 Edit Python sources rather than `content/api-references/python/` or
 `content/api-references/manifest.json`, which `generate_api.py` produces with
@@ -67,7 +70,7 @@ stored scores, tiers, and copyable JSON artifact come from an actual 560-token
 request. On larger screens, the example follows scroll position beside four
 chapters. Mobile and reduced-motion layouts show each chapter’s example inline.
 
-Oxlint checks JavaScript and TypeScript, including React and accessibility rules.
+Oxlint checks JavaScript, TypeScript, and JSX accessibility rules.
 Oxfmt formats JavaScript, TypeScript, CSS, Markdown, JSON, and YAML through
 `pnpm fmt`. Both tools skip generated files.
 

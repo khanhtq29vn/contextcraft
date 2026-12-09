@@ -2,19 +2,19 @@ packages:
   - docs
 
 catalog:
-  "@pinanek/docskit": ^0.3.0
-  "@types/react": ^19.3.0
-  "@types/react-dom": ^19.3.0
+  "@lucide/solid": ^1.87.0
+  "@pinanek/docskit": "0.4.1"
+  "@solidjs/web": "2.0.4"
+  "@types/node": ^26.0.0
   katex: ^0.19.1
-  lucide-react: ^1.78.0
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
-  react: ~19.3.1
-  react-dom: ~19.3.1
+  solid-js: "2.0.4"
   typescript: ^7.0.2
+  vite: ^8.4.1
 
 minimumReleaseAgeExclude:
-  - "@pinanek/docskit@0.3.0"
+  - "@pinanek/docskit@0.4.1"
 
 # Keep transitive math renderers aligned with the patched catalog dependency.
 overrides:

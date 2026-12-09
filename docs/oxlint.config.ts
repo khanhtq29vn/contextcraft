@@ -1,7 +1,7 @@
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  plugins: ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+  plugins: ["typescript", "unicorn", "oxc", "jsx-a11y"],
   categories: { correctness: "error" },
   env: { browser: true, node: true },
   rules: {

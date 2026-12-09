@@ -1,6 +1,6 @@
 import { components } from "@pinanek/docskit/mdx";
 import { Metadata } from "@pinanek/docskit/metadata";
-import { Download } from "lucide-react";
+import Download from "@lucide/solid/icons/download";
 import styles from "./logos.module.css";
 
 const assets = [
@@ -13,13 +13,13 @@ export default function LogosPage() {
   const { img: Image, a: AssetLink } = components;
 
   return (
-    <div className={styles.page}>
+    <div class={styles.page}>
       <Metadata
         title="Logos"
         description="Download ContextCraft logos and icons in SVG format for light and dark backgrounds."
         path="/logos/"
       />
-      <header className={styles.header}>
+      <header class={styles.header}>
         <h1>Logos</h1>
         <p>
           Download the ContextCraft logo and icon as SVGs, with variants for light and dark
@@ -27,24 +27,24 @@ export default function LogosPage() {
         </p>
       </header>
       {assets.map(({ name, file, width, height }) => (
-        <section key={file} className={styles.section} aria-labelledby={file}>
+        <section class={styles.section} aria-labelledby={file}>
           <h2 id={file}>{name}</h2>
-          <div className={styles.assets}>
+          <div class={styles.assets}>
             {appearances.map((appearance) => {
               const filename = `${file}-${appearance}.svg`;
               const label = `${appearance === "light" ? "Light" : "Dark"} background`;
               return (
-                <figure key={appearance}>
-                  <div className={styles.preview} data-appearance={appearance}>
+                <figure>
+                  <div class={styles.preview} data-appearance={appearance}>
                     <Image
-                      className={name === "Logo" ? styles.logo : styles.icon}
+                      class={name === "Logo" ? styles.logo : styles.icon}
                       src={`/logos/${filename}`}
                       alt={`ContextCraft ${name.toLowerCase()} for ${appearance} backgrounds`}
                       width={width}
                       height={height}
                     />
                   </div>
-                  <figcaption className={styles.caption}>
+                  <figcaption class={styles.caption}>
                     <span>{label}</span>
                     <AssetLink
                       href={`/logos/${filename}`}

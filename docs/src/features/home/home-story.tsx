@@ -1,12 +1,13 @@
-"use client";
-
+import FileCodeCorner from "@lucide/solid/icons/file-code-corner";
+import FileText from "@lucide/solid/icons/file-text";
+import Network from "@lucide/solid/icons/network";
 import { components } from "@pinanek/docskit/mdx";
-import { FileCode2, FileText, Network } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { CodeTab, CodeTabs } from "../../components/code-tabs";
 import sample from "./sample.json";
 import styles from "./repository-story.module.css";
 
-const { pre: CodeBlock, CodeTab, CodeTabs } = components;
+const { pre: CodeBlock } = components;
 
 const chapters = [
   {
@@ -47,23 +48,25 @@ const previews = [
 const desktopStory =
   "(min-width: 1152px) and (min-height: 768px) and (prefers-reduced-motion: no-preference)";
 
-function SourceLines({ source }: { source: string }) {
+function SourceLines(props: { source: string }) {
   return (
     <code>
-      {source.split("\n").map((line, index) => (
-        <Fragment key={index}>
-          {index > 0 && "\n"}
-          <span className="syntax-line">{line}</span>
-        </Fragment>
-      ))}
+      <For each={props.source.split("\n")}>
+        {(line, index) => (
+          <>
+            {index() > 0 && "\n"}
+            <span class="syntax-line">{line}</span>
+          </>
+        )}
+      </For>
     </code>
   );
 }
 
 function ArtifactPreview() {
   return (
-    <div className={styles.decoded}>
-      <p className={styles.previewLabel}>Selected source, by file</p>
+    <div class={styles.decoded}>
+      <p class={styles.previewLabel}>Selected source, by file</p>
       <CodeTabs
         label="Selected context files"
         tabs={output.context.map((file) => ({
@@ -75,7 +78,7 @@ function ArtifactPreview() {
         {output.context.map((file) => {
           const source = file.content.replace(/\n$/, "");
           return (
-            <CodeTab key={file.path} label={file.path}>
+            <CodeTab label={file.path}>
               <CodeBlock
                 data-code={source}
                 data-language={file.language}
@@ -91,45 +94,46 @@ function ArtifactPreview() {
   );
 }
 
-function Selection({ phase, inline = false }: { phase: number; inline?: boolean }) {
-  const preview = previews[phase]!;
-  const source = preview.source.replace(/\n$/, "");
+function Selection(props: { phase: number; inline?: boolean }) {
+  const preview = createMemo(() => previews[props.phase]!, { name: "storyPreview" });
+  const source = createMemo(() => preview().source.replace(/\n$/, ""), { name: "storySource" });
 
   return (
-    <div className={styles.selection} data-phase={phase}>
-      <header className={styles.request}>
+    <div class={styles.selection} data-phase={props.phase}>
+      <header class={styles.request}>
         <h3>Example repository</h3>
         <p>
           <span>Focus</span> <code>authentication</code>
           <span>Budget</span> <code>{sample.budget} tokens</code>
         </p>
       </header>
-      {(!inline || phase === 0 || phase === 2) && (
-        <div className={styles.files}>
-          <div className={styles.fileHeading}>
+      <Show when={!props.inline || props.phase === 0 || props.phase === 2}>
+        <div class={styles.files}>
+          <div class={styles.fileHeading}>
             <span>Repository files</span>
-            <span>{phase >= 2 ? "Selected detail" : "6 files"}</span>
+            <span>{props.phase >= 2 ? "Selected detail" : "6 files"}</span>
           </div>
           <ul>
             {sample.files.map((file) => (
               <li
-                key={file.path}
                 data-relevant={
-                  (phase >= 1 && ["app/auth.py", "app/session.py"].includes(file.path)) || undefined
+                  (props.phase >= 1 && ["app/auth.py", "app/session.py"].includes(file.path)) ||
+                  undefined
                 }
               >
-                {phase >= 2 && file.tier === "TREE" ? (
+                <Show
+                  when={props.phase >= 2 && file.tier === "TREE"}
+                  fallback={<FileCodeCorner size={16} aria-hidden="true" />}
+                >
                   <FileText size={16} aria-hidden="true" />
-                ) : (
-                  <FileCode2 size={16} aria-hidden="true" />
-                )}
+                </Show>
                 <code>{file.path}</code>
-                <span className={styles.tier}>
-                  {phase >= 2
+                <span class={styles.tier}>
+                  {props.phase >= 2
                     ? file.tier
-                    : phase >= 1 && file.path === "app/auth.py"
+                    : props.phase >= 1 && file.path === "app/auth.py"
                       ? "Focus"
-                      : phase >= 1 && file.path === "app/session.py"
+                      : props.phase >= 1 && file.path === "app/session.py"
                         ? "Dependency"
                         : ""}
                 </span>
@@ -137,51 +141,58 @@ function Selection({ phase, inline = false }: { phase: number; inline?: boolean 
             ))}
           </ul>
         </div>
-      )}
-      {phase === 1 && (
-        <p className={styles.dependency}>
+      </Show>
+      <Show when={props.phase === 1}>
+        <p class={styles.dependency}>
           <Network size={16} aria-hidden="true" />
           <code>app/auth.py → app/session.py</code>
         </p>
-      )}
-      {phase === 3 ? (
+      </Show>
+      <Show
+        when={props.phase === 3}
+        fallback={
+          <div class={styles.preview}>
+            <CodeBlock
+              data-code={source()}
+              data-language={preview().language}
+              data-title={preview().title}
+            >
+              <SourceLines source={source()} />
+            </CodeBlock>
+          </div>
+        }
+      >
         <ArtifactPreview />
-      ) : (
-        <div className={styles.preview}>
-          <CodeBlock data-code={source} data-language={preview.language} data-title={preview.title}>
-            <SourceLines source={source} />
-          </CodeBlock>
-        </div>
-      )}
-      {phase >= 2 && (
-        <p className={styles.result}>
+      </Show>
+      <Show when={props.phase >= 2}>
+        <p class={styles.result}>
           <span>Complete artifact</span>
           <strong>
             {sample.tokens} / {sample.budget} tokens
           </strong>
         </p>
-      )}
+      </Show>
     </div>
   );
 }
 
 export function HomeStory() {
-  const [phase, setPhase] = useState(0);
-  const sections = useRef<(HTMLElement | null)[]>([]);
+  const [phase, setPhase] = createSignal(0, { name: "storyPhase" });
+  const sections: HTMLElement[] = [];
 
-  useEffect(() => {
+  onSettled(() => {
     const media = window.matchMedia(desktopStory);
     let frame: number | undefined;
     const measure = () => {
       frame = undefined;
       let next = 0;
       if (media.matches) {
-        for (const [index, section] of sections.current.entries()) {
+        for (const [index, section] of sections.entries()) {
           if (!section || section.getBoundingClientRect().top > window.innerHeight * 0.42) break;
           next = index;
         }
       }
-      setPhase((previous) => (previous === next ? previous : next));
+      setPhase(next);
     };
     const schedule = () => {
       if (frame === undefined) frame = requestAnimationFrame(measure);
@@ -196,43 +207,40 @@ export function HomeStory() {
       window.removeEventListener("resize", schedule);
       media.removeEventListener("change", schedule);
     };
-  }, []);
+  });
 
   return (
-    <section className={styles.story} aria-labelledby="context-story-title">
-      <header className={styles.heading}>
+    <section class={styles.story} aria-labelledby="context-story-title">
+      <header class={styles.heading}>
         <h2 id="context-story-title">One task. The context it needs.</h2>
       </header>
-      <div className={styles.layout}>
-        <div className={styles.chapters}>
+      <div class={styles.layout}>
+        <div class={styles.chapters}>
           {chapters.map((chapter, index) => (
             <article
-              className={styles.chapter}
-              key={chapter.label}
-              aria-current={phase === index ? "step" : undefined}
+              class={styles.chapter}
+              aria-current={phase() === index ? "step" : undefined}
               ref={(element) => {
-                sections.current[index] = element;
+                sections[index] = element;
               }}
             >
-              <div className={styles.chapterText}>
+              <div class={styles.chapterText}>
                 <h3>{chapter.title}</h3>
                 <p>{chapter.description}</p>
               </div>
-              <div className={styles.inline}>
+              <div class={styles.inline}>
                 <Selection phase={index} inline />
               </div>
             </article>
           ))}
         </div>
-        <div className={styles.stage} data-chapter={phase}>
-          <ol className={styles.progress} aria-label="Context selection progress">
+        <div class={styles.stage} data-chapter={phase()}>
+          <ol class={styles.progress} aria-label="Context selection progress">
             {chapters.map((chapter, index) => (
-              <li key={chapter.label} aria-current={phase === index ? "step" : undefined}>
-                {chapter.label}
-              </li>
+              <li aria-current={phase() === index ? "step" : undefined}>{chapter.label}</li>
             ))}
           </ol>
-          <Selection phase={phase} />
+          <Selection phase={phase()} />
         </div>
       </div>
     </section>

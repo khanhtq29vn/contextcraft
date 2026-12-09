@@ -1,4 +1,4 @@
-import api from "./content/api-references/manifest.json";
+import api from "./content/api-references/manifest.json" with { type: "json" };
 import type { Group } from "@pinanek/docskit";
 
 export const sections: Group[] = [

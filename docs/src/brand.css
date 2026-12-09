@@ -1,0 +1,26 @@
+span:has(> img[src$="/logos/contextcraft-logo-dark.svg"]) {
+  display: grid;
+  isolation: isolate;
+}
+
+:root span:has(> img[src$="/logos/contextcraft-logo-dark.svg"]) > img {
+  display: block;
+  grid-area: 1 / 1;
+  /* Blend the matching shapes without dimming the logo midway. */
+  mix-blend-mode: plus-lighter;
+}
+
+span > img[src$="/logos/contextcraft-logo-dark.svg"],
+:root.dark span > img[src$="/logos/contextcraft-logo-light.svg"] {
+  opacity: 0;
+}
+
+:root.dark span > img[src$="/logos/contextcraft-logo-dark.svg"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  span:has(> img[src$="/logos/contextcraft-logo-dark.svg"]) > img {
+    transition: opacity var(--duration-normal) var(--ease-default);
+  }
+}
