@@ -1,7 +1,7 @@
 _default:
     @just --list
 
-zig_sources := "build.zig build.zig.zon src tests pkg/quicktok/build.zig pkg/quicktok/build.zig.zon pkg/quicktok/src"
+zig_sources := "build.zig build.zig.zon src tests pkg/grammars/build.zig pkg/grammars/build.zig.zon pkg/grammars/root.zig pkg/quicktok/build.zig pkg/quicktok/build.zig.zon pkg/quicktok/src"
 
 fetch:
     zig build --fetch

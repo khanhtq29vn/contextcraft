@@ -1,0 +1,7 @@
+.{
+    .name = .contextcraft_grammars,
+    .fingerprint = 0xb4c34e7ee3497260,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "root.zig", "sources" },
+}

@@ -8,8 +8,8 @@
     "build": "pnpm --dir docs build",
     "check": "pnpm --dir docs check",
     "lint": "oxlint && oxlint -c docs/oxlint.config.ts docs",
-    "fmt": "oxfmt --write",
-    "fmt-check": "oxfmt --check"
+    "fmt": "oxfmt --config oxfmt.config.ts --write",
+    "fmt-check": "oxfmt --config oxfmt.config.ts --check"
   },
   "devDependencies": {
     "oxfmt": "catalog:",

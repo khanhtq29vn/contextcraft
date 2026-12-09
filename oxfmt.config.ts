@@ -17,6 +17,7 @@ export default defineConfig({
     ".zig-cache/**",
     "zig-out/**",
     "zig-pkg/**",
+    "pkg/grammars/sources/**",
     "docs/.docskit/**",
     "docs/public/**",
     "docs/content/api-references/**",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -64,7 +65,7 @@ def package(version: str, target: str, prefix: Path, output: Path) -> Path:
     executable = prefix / "bin" / filename
     if not executable.is_file():
         raise FileNotFoundError(f"missing CLI executable: {executable}")
-    dependencies = ROOT / "zig-pkg"
+    dependencies = Path(os.environ.get("ZIG_LOCAL_PKG_DIR", ROOT / "zig-pkg"))
     if not dependencies.is_dir():
         raise FileNotFoundError("zig-pkg is missing. Build the CLI before packaging")
 
@@ -79,19 +80,23 @@ def package(version: str, target: str, prefix: Path, output: Path) -> Path:
             shutil.copy2(ROOT / document, bundle / document)
 
         license_count = 0
-        for dependency in sorted(dependencies.iterdir()):
-            if not dependency.is_dir():
-                continue
-            for source in sorted(dependency.rglob("*")):
-                if source.is_file() and source.name.upper().startswith(
-                    ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE")
-                ):
-                    destination = (
-                        bundle / "licenses" / dependency.name / source.relative_to(dependency)
-                    )
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(source, destination)
-                    license_count += 1
+        for source_root, license_root in (
+            (dependencies, bundle / "licenses"),
+            (ROOT / "pkg/grammars/sources", bundle / "licenses/grammars"),
+        ):
+            for dependency in sorted(source_root.iterdir()):
+                if not dependency.is_dir():
+                    continue
+                for source in sorted(dependency.rglob("*")):
+                    if source.is_file() and source.name.upper().startswith(
+                        ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE")
+                    ):
+                        destination = (
+                            license_root / dependency.name / source.relative_to(dependency)
+                        )
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(source, destination)
+                        license_count += 1
         if license_count == 0:
             raise ValueError("no dependency licenses found")
 

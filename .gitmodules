@@ -1,0 +1,166 @@
+[submodule "grammar-astro"]
+	path = pkg/grammars/sources/astro
+	url = https://github.com/virchau13/tree-sitter-astro.git
+	shallow = true
+[submodule "grammar-bash"]
+	path = pkg/grammars/sources/bash
+	url = https://github.com/tree-sitter/tree-sitter-bash.git
+	shallow = true
+[submodule "grammar-c"]
+	path = pkg/grammars/sources/c
+	url = https://github.com/tree-sitter/tree-sitter-c.git
+	shallow = true
+[submodule "grammar-cmake"]
+	path = pkg/grammars/sources/cmake
+	url = https://github.com/uyha/tree-sitter-cmake.git
+	shallow = true
+[submodule "grammar-cpp"]
+	path = pkg/grammars/sources/cpp
+	url = https://github.com/tree-sitter/tree-sitter-cpp.git
+	shallow = true
+[submodule "grammar-csharp"]
+	path = pkg/grammars/sources/csharp
+	url = https://github.com/tree-sitter/tree-sitter-c-sharp.git
+	shallow = true
+[submodule "grammar-css"]
+	path = pkg/grammars/sources/css
+	url = https://github.com/tree-sitter/tree-sitter-css.git
+	shallow = true
+[submodule "grammar-dart"]
+	path = pkg/grammars/sources/dart
+	url = https://github.com/nielsenko/tree-sitter-dart.git
+	shallow = true
+[submodule "grammar-dockerfile"]
+	path = pkg/grammars/sources/dockerfile
+	url = https://github.com/wharflab/tree-sitter-containerfile.git
+	shallow = true
+[submodule "grammar-elixir"]
+	path = pkg/grammars/sources/elixir
+	url = https://github.com/elixir-lang/tree-sitter-elixir.git
+	shallow = true
+[submodule "grammar-go"]
+	path = pkg/grammars/sources/go
+	url = https://github.com/tree-sitter/tree-sitter-go.git
+	shallow = true
+[submodule "grammar-graphql"]
+	path = pkg/grammars/sources/graphql
+	url = https://github.com/bkegley/tree-sitter-graphql.git
+	shallow = true
+[submodule "grammar-hcl"]
+	path = pkg/grammars/sources/hcl
+	url = https://github.com/tree-sitter-grammars/tree-sitter-hcl.git
+	shallow = true
+[submodule "grammar-html"]
+	path = pkg/grammars/sources/html
+	url = https://github.com/tree-sitter/tree-sitter-html.git
+	shallow = true
+[submodule "grammar-java"]
+	path = pkg/grammars/sources/java
+	url = https://github.com/tree-sitter/tree-sitter-java.git
+	shallow = true
+[submodule "grammar-javascript"]
+	path = pkg/grammars/sources/javascript
+	url = https://github.com/tree-sitter/tree-sitter-javascript.git
+	shallow = true
+[submodule "grammar-json"]
+	path = pkg/grammars/sources/json
+	url = https://github.com/tree-sitter/tree-sitter-json.git
+	shallow = true
+[submodule "grammar-just"]
+	path = pkg/grammars/sources/just
+	url = https://github.com/casey/tree-sitter-just.git
+	shallow = true
+[submodule "grammar-kotlin"]
+	path = pkg/grammars/sources/kotlin
+	url = https://github.com/tree-sitter-grammars/tree-sitter-kotlin.git
+	shallow = true
+[submodule "grammar-lua"]
+	path = pkg/grammars/sources/lua
+	url = https://github.com/tree-sitter-grammars/tree-sitter-lua.git
+	shallow = true
+[submodule "grammar-make"]
+	path = pkg/grammars/sources/make
+	url = https://github.com/tree-sitter-grammars/tree-sitter-make.git
+	shallow = true
+[submodule "grammar-markdown"]
+	path = pkg/grammars/sources/markdown
+	url = https://github.com/tree-sitter-grammars/tree-sitter-markdown.git
+	shallow = true
+[submodule "grammar-nix"]
+	path = pkg/grammars/sources/nix
+	url = https://github.com/nix-community/tree-sitter-nix.git
+	shallow = true
+[submodule "grammar-php"]
+	path = pkg/grammars/sources/php
+	url = https://github.com/tree-sitter/tree-sitter-php.git
+	shallow = true
+[submodule "grammar-powershell"]
+	path = pkg/grammars/sources/powershell
+	url = https://github.com/airbus-cert/tree-sitter-powershell.git
+	shallow = true
+[submodule "grammar-protobuf"]
+	path = pkg/grammars/sources/protobuf
+	url = https://github.com/coder3101/tree-sitter-proto.git
+	shallow = true
+[submodule "grammar-python"]
+	path = pkg/grammars/sources/python
+	url = https://github.com/tree-sitter/tree-sitter-python.git
+	shallow = true
+[submodule "grammar-r"]
+	path = pkg/grammars/sources/r
+	url = https://github.com/r-lib/tree-sitter-r.git
+	shallow = true
+[submodule "grammar-rst"]
+	path = pkg/grammars/sources/rst
+	url = https://github.com/stsewd/tree-sitter-rst.git
+	shallow = true
+[submodule "grammar-ruby"]
+	path = pkg/grammars/sources/ruby
+	url = https://github.com/tree-sitter/tree-sitter-ruby.git
+	shallow = true
+[submodule "grammar-rust"]
+	path = pkg/grammars/sources/rust
+	url = https://github.com/tree-sitter/tree-sitter-rust.git
+	shallow = true
+[submodule "grammar-scala"]
+	path = pkg/grammars/sources/scala
+	url = https://github.com/tree-sitter/tree-sitter-scala.git
+	shallow = true
+[submodule "grammar-scss"]
+	path = pkg/grammars/sources/scss
+	url = https://github.com/meloncholera/tree-sitter-scss-modern.git
+	shallow = true
+[submodule "grammar-sql"]
+	path = pkg/grammars/sources/sql
+	url = https://github.com/derekstride/tree-sitter-sql.git
+	shallow = true
+	branch = gh-pages
+[submodule "grammar-svelte"]
+	path = pkg/grammars/sources/svelte
+	url = https://github.com/tree-sitter-grammars/tree-sitter-svelte.git
+	shallow = true
+[submodule "grammar-swift"]
+	path = pkg/grammars/sources/swift
+	url = https://github.com/alex-pinkus/tree-sitter-swift.git
+	shallow = true
+	branch = with-generated-files
+[submodule "grammar-toml"]
+	path = pkg/grammars/sources/toml
+	url = https://github.com/tree-sitter-grammars/tree-sitter-toml.git
+	shallow = true
+[submodule "grammar-typescript"]
+	path = pkg/grammars/sources/typescript
+	url = https://github.com/tree-sitter/tree-sitter-typescript.git
+	shallow = true
+[submodule "grammar-vue"]
+	path = pkg/grammars/sources/vue
+	url = https://github.com/tree-sitter-grammars/tree-sitter-vue.git
+	shallow = true
+[submodule "grammar-yaml"]
+	path = pkg/grammars/sources/yaml
+	url = https://github.com/tree-sitter-grammars/tree-sitter-yaml.git
+	shallow = true
+[submodule "grammar-zig"]
+	path = pkg/grammars/sources/zig
+	url = https://github.com/tree-sitter-grammars/tree-sitter-zig.git
+	shallow = true

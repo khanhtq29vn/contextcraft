@@ -5,7 +5,7 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .upstream = .{
-            .url = "https://codeload.github.com/dmatth1/quicktok/tar.gz/a4ce3870278313f87f92bc82ef03ad61219e0e60",
+            .url = "git+https://github.com/dmatth1/quicktok#a4ce3870278313f87f92bc82ef03ad61219e0e60",
             .hash = "N-V-__8AAOcHhwD4x227uGy8bVwp1U2D-wntFE3cMo7Y1cQv",
         },
     },

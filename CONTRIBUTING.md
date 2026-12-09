@@ -20,8 +20,12 @@ Report suspected vulnerabilities privately. [Security policy](SECURITY.md)
 
 ## Development setup
 
-Fork the repository, clone your fork, and create a branch from `main`. Run commands
-from the repository root.
+Fork the repository and clone your fork with `git clone --recurse-submodules`.
+For an existing checkout, run `git submodule update --init` before building.
+Create a branch from `main` and run commands from the repository root.
+
+Use a Git checkout for native development. GitHub's automatic source archives
+omit the grammar submodules. The PyPI source distribution includes the grammar files.
 
 For engine, CLI, or SDK work, install Zig 0.17.1, Python 3.14, Node 26, and pnpm
 12.23.0, along with [uv](https://docs.astral.sh/uv/) and
@@ -84,6 +88,7 @@ this corpus. Register new Zig test suites in the appropriate test entry point.
 | `src/graph/`, `src/context/`, `src/secrets/`    | Ranking, output generation, and protection                      |
 | `python/`                                       | Typed SDK and native package build hook                         |
 | `pkg/quicktok/`                                 | Tokenizer package with embedded vocabularies                    |
+| `pkg/grammars/`                                 | Pinned Tree-sitter parsers and their Zig build                  |
 
 Keep language-specific behavior with its language. Edit authored guides in
 `docs/content/` and Python API descriptions in the SDK docstrings. Use
@@ -108,10 +113,9 @@ commands against the implementation and submit code you can explain.
 
 The [Dependency updates workflow](.github/workflows/dependency-updates.yml) reports
 new upstream Git revisions for the Zig dependencies and Tree-sitter grammars.
-For a local report, run `zig build --fetch`, then
-`python .github/dependency_updates.py --output <path>`. Run the language and native
-integration checks when changing a grammar pin. Dependabot tracks Python, npm,
-and GitHub Actions updates.
+For a local report, run `python .github/dependency_updates.py --output <path>`.
+Run the language and native integration checks before updating a grammar submodule
+pin. Dependabot tracks Python, npm, and GitHub Actions updates.
 
 [Release Please](.github/workflows/release-please.yml) manages version updates
 and GitHub releases, which start CLI and Python publishing. Stable releases also

@@ -4,6 +4,7 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const grammars = b.dependency("grammars", .{ .target = target, .optimize = optimize });
     const tree_sitter_dep = b.dependency("tree_sitter", .{
         .target = target,
         .optimize = optimize,
@@ -43,6 +44,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
+            .{ .name = "grammars", .module = grammars.module("grammars") },
             .{ .name = "tree_sitter", .module = tree_sitter },
             .{ .name = "quicktok", .module = quicktok.module("quicktok") },
             .{ .name = "zlob", .module = zlob.module("zlob") },
@@ -51,8 +53,6 @@ pub fn build(b: *std.Build) void {
             .{ .name = "regex", .module = regex.module("regex") },
         },
     });
-
-    @import("src/build/grammars.zig").link(b, contextcraft, target, optimize);
 
     b.installArtifact(b.addLibrary(.{
         .name = "contextcraft",

@@ -1,5 +1,4 @@
-//! Static language metadata. Grammar packages are pinned in build.zig.zon.
-//! Grammar source paths and compiler settings are in src/build/grammars.zig.
+//! Static language metadata. The grammar package and its upstream pins are in pkg/grammars.
 
 const std = @import("std");
 const ts = @import("tree_sitter");

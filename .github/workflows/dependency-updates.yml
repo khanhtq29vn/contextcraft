@@ -22,12 +22,6 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: mlugg/setup-zig@v2
-        with:
-          version: 0.17.1
-          use-cache: false
-      - name: Fetch pinned sources for their Git metadata
-        run: zig build --fetch
       - name: Check upstream Git revisions and maintain report issue
         run: python3 .github/dependency_updates.py --output "$RUNNER_TEMP/dependency-updates.md" --publish
         env:
