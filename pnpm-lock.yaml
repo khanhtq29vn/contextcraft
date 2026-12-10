@@ -221,8 +221,8 @@ catalogs:
       specifier: 0.4.1
       version: 0.4.1
     '@solidjs/web':
-      specifier: 2.0.4
-      version: 2.0.4
+      specifier: 2.0.5
+      version: 2.0.5
     '@types/node':
       specifier: ^26.0.0
       version: 26.6.11
@@ -270,7 +270,7 @@ importers:
     devDependencies:
       '@solidjs/web':
         specifier: 'catalog:'
-        version: 2.0.4(solid-js@2.0.4)
+        version: 2.0.5(solid-js@2.0.4)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1187,6 +1187,12 @@ packages:
     engines: {node: '>=22.12.0'}
     peerDependencies:
       solid-js: ^2.0.4
+
+  '@solidjs/web@2.0.5':
+    resolution: {integrity: sha512-Ko6SGud0TeytNFpho1jw4O86cUjZkSUdOqY8OR150LSzqTu8e5CsA1fWZdcSwrH9hmqM3Ky9wRr/E+yG+LiDrg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      solid-js: ^2.0.5
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -3035,6 +3041,13 @@ snapshots:
       vitefu: 1.1.4(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4)(yaml@2.9.1))
 
   '@solidjs/web@2.0.4(solid-js@2.0.4)':
+    dependencies:
+      csstype: 3.2.4
+      seroval: 1.8.3
+      seroval-plugins: 1.8.1(seroval@1.8.3)
+      solid-js: 2.0.4
+
+  '@solidjs/web@2.0.5(solid-js@2.0.4)':
     dependencies:
       csstype: 3.2.4
       seroval: 1.8.3
