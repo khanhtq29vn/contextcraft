@@ -9,7 +9,7 @@ catalog:
   katex: ^0.19.1
   oxfmt: ^0.81.0
   oxlint: ^1.96.0
-  solid-js: "2.0.4"
+  solid-js: "2.0.5"
   typescript: ^7.0.2
   vite: ^8.4.1
 
