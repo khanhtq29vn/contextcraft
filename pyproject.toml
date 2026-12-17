@@ -21,7 +21,7 @@ dev = [
     "prek>=0.5.11",
     "pyrefly>=1.5.0",
     "pytest>=8,<10",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
     "tomli>=2; python_version < '3.11'",
 ]
 
